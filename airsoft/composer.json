@@ -1,0 +1,1 @@
+{"name":"affe/airsoft","type":"project","description":"Sistema Airsoft AFFE","license":"proprietary","require":{"php":"^8.2","laravel/framework":"^12.0","laravel/tinker":"^2.10.1"},"autoload":{"psr-4":{"App\\":"app/","Database\\Seeders\\":"database/seeders/"}},"minimum-stability":"stable","prefer-stable":true}
