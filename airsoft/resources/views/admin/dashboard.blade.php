@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Painel Airsoft AFFE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Arial,sans-serif}.top{display:flex;justify-content:space-between;align-items:center;padding:20px max(20px,calc((100% - 1200px)/2));background:#111c2e;border-bottom:1px solid #26364d}.brand{font-weight:800;letter-spacing:1px}.brand span{color:#60a5fa}.top small{display:block;color:#94a3b8;margin-top:5px}.top form button{background:transparent;border:1px solid #40516b;color:#cbd5e1;padding:9px 13px;border-radius:8px;cursor:pointer}.wrap{max-width:1200px;margin:30px auto;padding:0 20px}.intro{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.intro p{color:#94a3b8;margin:6px 0 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.card,.section{background:#121e30;border:1px solid #26364d;border-radius:14px;padding:18px}.metric{font-size:28px;font-weight:800;margin-top:10px}.muted{font-size:12px;color:#94a3b8;text-transform:uppercase;letter-spacing:1px}.blue{color:#60a5fa}.green{color:#6ee7b7}.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}.section h2{font-size:17px;margin:0 0 16px}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:#94a3b8;font-weight:500}td,th{padding:11px 8px;border-bottom:1px solid #26364d}td{color:#dbeafe}.status{color:#93c5fd}.empty{color:#94a3b8;font-size:13px}@media(max-width:760px){.columns{grid-template-columns:1fr}.intro{display:block}.top{padding:16px 20px}}
+</style></head><body>
+<header class="top"><div class="brand">AFFE <span>/ AIRSOFT</span><small>Central de gestão</small></div><form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit">Sair · {{ auth()->user()->name }}</button></form></header>
+<main class="wrap"><div class="intro"><div><h1>Visão geral</h1><p>Resumo operacional da plataforma Airsoft AFFE.</p></div></div>
+<div class="grid">
+<div class="card"><div class="muted">Participantes</div><div class="metric">{{ $stats['players'] }}</div></div>
+<div class="card"><div class="muted">Inscritos liberados</div><div class="metric green">{{ $stats['registered'] }}</div></div>
+<div class="card"><div class="muted">Aguardando pagamento</div><div class="metric">{{ $stats['awaiting_payment'] }}</div></div>
+<div class="card"><div class="muted">Empresas</div><div class="metric">{{ $stats['companies'] }}</div></div>
+<div class="card"><div class="muted">Empresas ativas</div><div class="metric green">{{ $stats['active_companies'] }}</div></div>
+<div class="card"><div class="muted">Pagamentos pendentes</div><div class="metric">{{ $stats['pending_payments'] }}</div></div>
+<div class="card"><div class="muted">Total confirmado</div><div class="metric blue">R$ {{ number_format($stats['paid_total'],2,',','.') }}</div></div>
+<div class="card"><div class="muted">Aulas cadastradas</div><div class="metric">{{ $stats['lessons'] }}/10</div></div>
+<div class="card"><div class="muted">Equipes ativas</div><div class="metric">{{ $stats['teams'] }}</div></div>
+<div class="card"><div class="muted">Próximos eventos</div><div class="metric">{{ $stats['events'] }}</div></div>
+</div>
+<div class="columns"><section class="section"><h2>Inscrições recentes</h2>@if($recentPlayers->isEmpty())<p class="empty">Ainda não há participantes cadastrados.</p>@else<table><thead><tr><th>Participante</th><th>Vínculo</th><th>Situação</th></tr></thead><tbody>@foreach($recentPlayers as $player)<tr><td>{{ $player->name }}<br><span class="muted">{{ $player->email }}</span></td><td>{{ $player->company_name ?: 'Individual' }}</td><td class="status">{{ str_replace('_',' ', $player->registration_status) }}</td></tr>@endforeach</tbody></table>@endif</section>
+<section class="section"><h2>Movimentações financeiras recentes</h2>@if($recentPayments->isEmpty())<p class="empty">Ainda não há pagamentos registrados.</p>@else<table><thead><tr><th>Origem</th><th>Valor</th><th>Status</th></tr></thead><tbody>@foreach($recentPayments as $payment)<tr><td>{{ $payment->player_name ?: $payment->company_name ?: 'Pagamento' }}<br><span class="muted">{{ $payment->purpose }}</span></td><td>R$ {{ number_format($payment->amount,2,',','.') }}</td><td class="status">{{ $payment->status }}</td></tr>@endforeach</tbody></table>@endif</section></div>
+</main></body></html>
