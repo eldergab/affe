@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Entre no jogo com a AFFE: uma experiência de airsoft recreativo, estratégia, adrenalina, respeito e espírito de equipe para colaboradores.">
+<meta name="theme-color" content="#06152a">
+<title>Entre no Jogo | AFFE para Colaboradores</title>
+<link rel="stylesheet" href="/empresas/style.css">
+<style>
+:root{--electric:#38c8f2;--orange:#ff9b42;--night:#050e1c}
+body{background:#071426;color:#eef6ff}
+.nav{background:#030b16;border-bottom:1px solid #ffffff18}
+.collab-hero{position:relative;overflow:hidden;min-height:650px;display:flex;align-items:center;background:radial-gradient(ellipse at 78% 42%,#145a82 0,transparent 34%),radial-gradient(ellipse at 95% 5%,#163a62 0,transparent 35%),linear-gradient(115deg,#030b16 0%,#071d36 56%,#092e4c 100%);padding:82px 0 76px}
+.collab-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 48px,#ffffff08 49px 50px);mask-image:linear-gradient(90deg,#000,transparent 90%)}
+.collab-hero:after{content:"";position:absolute;width:430px;height:430px;border:1px solid #54d9ff35;border-radius:50%;right:5%;top:12%;box-shadow:0 0 0 38px #54d9ff08,0 0 0 78px #54d9ff06,0 0 90px #159bd955}
+.hero-layout{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:35px;align-items:center}
+.kicker{color:var(--electric);font-weight:900;letter-spacing:.22em;font-size:.78rem;text-transform:uppercase}
+.collab-hero h1{font-size:clamp(3.3rem,8vw,6.8rem);line-height:.88;letter-spacing:-.065em;margin:22px 0;text-transform:uppercase;color:white;max-width:760px}
+.collab-hero h1 em{font-style:normal;color:var(--electric);display:block}
+.collab-hero p{font-size:1.15rem;max-width:600px;color:#c7d8e9}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.collab-hero .btn{margin:0;background:var(--orange);color:#1c1720;box-shadow:0 8px 28px #ff9b4238}
+.collab-hero .btn.alt{background:transparent;color:white;border:1px solid #ffffff65;box-shadow:none}
+.visual-panel{position:relative;min-height:390px;border:1px solid #6adfff55;border-radius:22px;background:linear-gradient(145deg,#143c5aee,#061426f2);padding:24px;box-shadow:0 25px 80px #0008;transform:rotate(1deg)}
+.visual-panel:before{content:"";position:absolute;inset:12px;border:1px solid #ffffff18;border-radius:14px;pointer-events:none}
+.panel-top{display:flex;justify-content:space-between;gap:12px;color:#9edcf0;font-size:.72rem;font-weight:900;letter-spacing:.16em}
+.signal{color:#b9ffdb}.radar{width:220px;height:220px;margin:28px auto 18px;border:1px solid #54d9ff88;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,transparent 0 34px,#54d9ff30 35px 36px),linear-gradient(90deg,transparent 49.5%,#54d9ff45 50%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,#54d9ff45 50%,transparent 50.5%)}
+.radar:before{content:"";position:absolute;width:9px;height:9px;background:var(--orange);border-radius:50%;top:28%;left:64%;box-shadow:0 0 20px var(--orange),-62px 66px 0 1px var(--electric),40px 77px 0 0 var(--electric)}
+.radar:after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 78%,#39c8f255 88%,transparent 90%);animation:scan 5s linear infinite}
+@keyframes scan{to{transform:rotate(360deg)}}
+.panel-bottom{display:flex;justify-content:space-between;align-items:end;color:#c8e7f4;font-size:.8rem;border-top:1px solid #ffffff24;padding-top:15px}
+.panel-bottom strong{font-size:1.45rem;color:white;display:block}
+.ticker{background:var(--electric);color:#031526;overflow:hidden;font-weight:950;letter-spacing:.13em;text-transform:uppercase;padding:13px 0;font-size:.83rem}
+.ticker .wrap{display:flex;justify-content:space-around;gap:20px;flex-wrap:wrap}
+.dark-section{padding:76px 0;background:#071426}
+.dark-section.alt-bg{background:#0b2037}
+.dark-section h2{color:#fff;font-size:clamp(2rem,4vw,3.5rem);line-height:1.02;letter-spacing:-.04em;margin:12px 0}
+.section-intro{color:#b7cadd;max-width:760px;font-size:1.08rem}
+.feature-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.feature{border:1px solid #ffffff20;background:linear-gradient(145deg,#102b47,#091a2d);border-radius:16px;padding:24px;min-height:210px;position:relative;overflow:hidden}
+.feature:after{content:attr(data-num);position:absolute;right:12px;bottom:-27px;font-size:7rem;font-weight:950;color:#ffffff08;line-height:1}
+.feature .mini{color:var(--electric);font-size:.72rem;font-weight:900;letter-spacing:.15em}
+.feature h3{color:white;font-size:1.3rem;margin:12px 0 7px}
+.feature p{color:#b9cadd;margin:0;max-width:340px}
+.kit-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px}
+.kit{border-radius:17px;overflow:hidden;background:#102943;border:1px solid #ffffff20}
+.kit-art{height:190px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2e6787,#0a1c30 68%)}
+.kit-art:before{content:"";position:absolute;width:150px;height:150px;border:1px solid #ffffff35;border-radius:50%;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff06}
+.kit-art svg{position:relative;z-index:1;width:78%;max-height:145px;filter:drop-shadow(0 12px 12px #0008)}
+.kit-copy{padding:20px}.kit-copy h3{color:#fff;margin:0 0 7px}.kit-copy p{color:#b9cadd;margin:0;font-size:.94rem}
+.kit-tag{display:inline-block;margin-top:12px;color:#061526;background:var(--electric);padding:4px 9px;border-radius:4px;font-size:.68rem;font-weight:950;letter-spacing:.1em}
+.steps-dark{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:30px}
+.step-dark{border-top:3px solid var(--electric);padding:18px;background:#102943}
+.step-dark b{color:var(--orange);font-size:1.8rem}.step-dark h3{color:white;margin:8px 0}.step-dark p{color:#b9cadd;font-size:.92rem;margin:0}
+.safety{background:#fff;color:#14243a;border-radius:18px;padding:28px;display:grid;grid-template-columns:.8fr 1.2fr;gap:24px;align-items:center;margin-top:32px}
+.safety h3{font-size:1.6rem;color:#071a33;margin:0 0 8px}.safety p{margin:0;color:#52657a}
+.safety ul{margin:0;padding-left:20px;color:#40566c}.safety li{margin:6px 0}
+.final-cta{background:linear-gradient(115deg,#0a3456,#071426);border:1px solid #4acdf355;border-radius:22px;padding:42px;text-align:center}
+.final-cta h2{margin:0 auto 12px;max-width:780px}.final-cta p{color:#c0d2e3;max-width:650px;margin:0 auto 22px}
+.footer{background:#030b16;border-top:1px solid #ffffff18}
+@media(max-width:800px){.hero-layout{grid-template-columns:1fr}.visual-panel{max-width:500px;width:100%;margin:10px auto 0;min-height:330px}.collab-hero{min-height:auto}.feature-grid,.kit-grid{grid-template-columns:repeat(2,1fr)}.steps-dark{grid-template-columns:repeat(2,1fr)}.safety{grid-template-columns:1fr}}
+@media(max-width:540px){.collab-hero{padding:58px 0}.collab-hero h1{font-size:3.4rem}.feature-grid,.kit-grid,.steps-dark{grid-template-columns:1fr}.visual-panel{min-height:300px;padding:18px}.radar{width:180px;height:180px}.dark-section{padding:54px 0}.final-cta{padding:28px 20px}.ticker .wrap{justify-content:center}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap navin"><a class="brand" href="/" aria-label="AFFE — A Família Feliz"><img src="/logo/Logo.png" alt="Logomarca AFFE — Alegra a Família"></a><nav><a href="/">Início</a><a href="/empresas/colaborador.html" aria-current="page">Para colaboradores</a><a href="/empresas/programas.html">Programas</a><a href="/empresas/pilares.html">Princípios</a><a href="/empresas/contato.html">Contato</a></nav></div></header>
+<main>
+<section class="collab-hero"><div class="wrap hero-layout"><div><div class="kicker">AFFE NAS EMPRESAS • EXPERIÊNCIA DE EQUIPE</div><h1>Seu time.<em>Sua missão.</em>Seu jogo.</h1><p>Saia da rotina. Entre em uma experiência de estratégia, movimento e adrenalina — lado a lado com pessoas que você já conhece, mas talvez ainda não tenha visto em ação.</p><div class="hero-actions"><a class="btn" href="#quero-participar">QUERO ENTRAR NO JOGO</a><a class="btn alt" href="#como-funciona">DESCUBRA COMO FUNCIONA</a></div></div>
+<div class="visual-panel" aria-label="Painel gráfico de missão em equipe"><div class="panel-top"><span>PAINEL DE OPERAÇÃO / AFFE</span><span class="signal">● EXPERIÊNCIA EM EQUIPE</span></div><div class="radar"></div><div class="panel-bottom"><div><strong>MISSÃO: CONEXÃO</strong>Comunicação • Estratégia • Confiança</div><div>01 / 04<br>PREPARAÇÃO</div></div></div></div></section>
+<div class="ticker"><div class="wrap"><span>JOGO LIMPO</span><span>★</span><span>ESPÍRITO DE EQUIPE</span><span>★</span><span>RESPEITO SEMPRE</span><span>★</span><span>SUPERAÇÃO</span></div></div>
+<section class="dark-section"><div class="wrap"><div class="kicker">NÃO É SÓ SOBRE VENCER</div><h2>É sobre viver algo<br>que fica na memória.</h2><p class="section-intro">Imagine formar sua equipe, combinar estratégias, encarar desafios e comemorar cada conquista. Aqui, ninguém precisa ser atleta ou especialista: cada pessoa contribui de um jeito.</p><div class="feature-grid">
+<article class="feature" data-num="01"><div class="mini">01 / CONEXÃO</div><h3>Jogue junto</h3><p>Conheça seus colegas em outro cenário. Confiança e parceria começam nas pequenas atitudes.</p></article>
+<article class="feature" data-num="02"><div class="mini">02 / ESTRATÉGIA</div><h3>Pense em equipe</h3><p>Planeje, comunique, adapte a rota e descubra como diferentes habilidades se completam.</p></article>
+<article class="feature" data-num="03"><div class="mini">03 / SUPERAÇÃO</div><h3>Viva o desafio</h3><p>Movimente-se no seu ritmo, experimente algo novo e celebre o esforço coletivo.</p></article>
+</div></div></section>
+<section class="dark-section alt-bg"><div class="wrap"><div class="kicker">MONTE SEU ESTILO</div><h2>Visual de equipe.<br>Atitude de respeito.</h2><p class="section-intro">O clima é de missão esportiva: cada equipe pode ter sua identidade visual, sempre com equipamentos adequados, conforto e segurança em primeiro lugar.</p><div class="kit-grid">
+<article class="kit"><div class="kit-art"><svg viewBox="0 0 300 160" role="img" aria-label="Ilustração de colete tático esportivo"><path d="M90 20 L125 12 L145 35 L155 35 L175 12 L210 20 L238 65 L214 82 L202 62 L207 145 L93 145 L98 62 L86 82 L62 65 Z" fill="#344d43" stroke="#a5c6a6" stroke-width="3"/><path d="M125 16 L140 42 L130 64 L115 42 Z M175 16 L160 42 L170 64 L185 42 Z" fill="#1c2e2c"/><path d="M105 76 H195 V132 H105 Z" fill="#526b50" stroke="#9bb58c" stroke-width="2"/><path d="M112 85 H145 V118 H112 Z M155 85 H188 V118 H155 Z" fill="#293d36" stroke="#9bb58c" stroke-width="2"/><path d="M148 42 V144" stroke="#c5d9bd" stroke-width="3"/></svg></div><div class="kit-copy"><h3>Operador clássico</h3><p>Visual outdoor, colete leve, identificação da equipe e roupa confortável para mobilidade.</p><span class="kit-tag">CONFORTO + MOBILIDADE</span></div></article>
+<article class="kit"><div class="kit-art" style="background:radial-gradient(circle at 50% 40%,#41627d,#0a1c30 68%)"><svg viewBox="0 0 300 160" role="img" aria-label="Ilustração de óculos de proteção"><path d="M42 62 Q75 42 133 57 L145 70 L155 70 L167 57 Q225 42 258 62 L250 112 Q210 132 170 107 L155 91 L145 91 L130 107 Q90 132 50 112 Z" fill="#1b2937" stroke="#c2e7f4" stroke-width="4"/><path d="M58 69 Q92 56 132 70 L126 103 Q91 119 62 102 Z M168 70 Q208 56 242 69 L238 102 Q209 119 174 103 Z" fill="#42c8ed" fill-opacity=".45" stroke="#79e3ff" stroke-width="2"/><path d="M133 73 Q150 62 167 73" fill="none" stroke="#c2e7f4" stroke-width="5"/></svg></div><div class="kit-copy"><h3>Proteção em primeiro lugar</h3><p>Óculos de proteção apropriados e demais itens exigidos pela organização da atividade.</p><span class="kit-tag">ITEM OBRIGATÓRIO</span></div></article>
+<article class="kit"><div class="kit-art" style="background:radial-gradient(circle at 50% 40%,#6a553a,#0a1c30 68%)"><svg viewBox="0 0 300 160" role="img" aria-label="Ilustração de réplica esportiva de airsoft"><path d="M38 72 L174 72 L194 62 L252 66 L258 80 L205 87 L185 99 L130 99 L118 127 L91 127 L96 97 L43 97 Z" fill="#29343a" stroke="#b8c7ce" stroke-width="3"/><path d="M70 72 V55 H173 V72 M187 65 V49 H220 V65" fill="none" stroke="#849ba5" stroke-width="5"/><path d="M205 88 L232 89 L226 116 L208 116 Z" fill="#17242a" stroke="#a7bac3" stroke-width="2"/><circle cx="59" cy="84" r="7" fill="#ffad56"/><path d="M40 139 H260" stroke="#ffad56" stroke-width="2" stroke-dasharray="5 7"/></svg></div><div class="kit-copy"><h3>Réplica de airsoft</h3><p>Equipamento esportivo fornecido ou aprovado pela operação responsável, usado somente nas áreas e condições autorizadas.</p><span class="kit-tag">USO SUPERVISIONADO</span></div></article>
+</div><p class="section-intro" style="font-size:.88rem;margin-top:18px">As ilustrações são conceituais. Uniformes, réplicas e equipamentos reais dependem do formato, do fornecedor e das regras do local.</p></div></section>
+<section class="dark-section" id="como-funciona"><div class="wrap"><div class="kicker">SUA PRIMEIRA MISSÃO</div><h2>Do primeiro briefing<br>ao último grito de equipe.</h2><p class="section-intro">Tudo é organizado para que você saiba o que fazer, como se proteger e como participar. Não precisa chegar sabendo jogar.</p><div class="steps-dark">
+<div class="step-dark"><b>01</b><h3>Briefing</h3><p>Conheça as regras, o espaço, os objetivos e os limites da atividade.</p></div>
+<div class="step-dark"><b>02</b><h3>Preparação</h3><p>Receba orientação, ajuste os equipamentos e confira a proteção.</p></div>
+<div class="step-dark"><b>03</b><h3>Missão</h3><p>Participe dos desafios em equipe, respeitando as regras e os demais.</p></div>
+<div class="step-dark"><b>04</b><h3>Resenha</h3><p>Compartilhe os melhores momentos e reconheça as conquistas do grupo.</p></div>
+</div>
+<div class="safety"><div><div class="kicker" style="color:#087aa5">NOSSO COMPROMISSO</div><h3>Adrenalina com responsabilidade.</h3><p>O desafio só vale a pena quando todo mundo volta bem para casa.</p></div><ul><li>Participação voluntária, sem pressão ou prejuízo para quem não participar.</li><li>Óculos de proteção certificados e equipamentos adequados obrigatórios.</li><li>Orientação de operador especializado, regras claras e área controlada.</li><li>Respeito aos limites físicos, acessibilidade e alternativas para todos.</li><li>As réplicas permanecem em segurança e nunca são exibidas ou usadas fora do local autorizado.</li></ul></div>
+</div></section>
+<section class="dark-section alt-bg" id="quero-participar"><div class="wrap"><div class="final-cta"><div class="kicker">A PRÓXIMA EQUIPE PODE SER A SUA</div><h2>Topa trocar a rotina por uma experiência diferente?</h2><p>Quer participar ou quer levar essa ideia para sua empresa? Fale com a AFFE. Vamos organizar uma experiência-piloto com planejamento, orientação e segurança.</p><a class="btn" href="https://wa.me/5562993028659?text=Ol%C3%A1%2C%20quero%20saber%20como%20participar%20da%20experi%C3%AAncia%20AFFE%20para%20colaboradores." target="_blank" rel="noopener">QUERO SABER MAIS</a> <a class="btn alt" href="/empresas/programas.html">VER OUTRAS EXPERIÊNCIAS</a></div></div></section>
+</main>
+<footer class="footer"><div class="wrap"><div class="footer-brand"><img src="/logo/Logo.png" alt=""><b>AFFE — A Família Feliz</b></div><br>Uma experiência de equipe com propósito, respeito e segurança.<br><a class="contact-link" href="mailto:parcerias@affe.com.br">parcerias@affe.com.br</a> · <a href="https://wa.me/5562993028659" target="_blank" rel="noopener">(62) 99302-8659</a></div></footer>
+</body></html>
