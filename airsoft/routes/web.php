@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminManagementController;
 use App\Http\Controllers\AirsoftController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,5 +22,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'airsoft.admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/participantes', [AdminManagementController::class, 'players'])->name('players');
+    Route::get('/empresas', [AdminManagementController::class, 'companies'])->name('companies');
+    Route::get('/pagamentos', [AdminManagementController::class, 'payments'])->name('payments');
     Route::post('/sair', [AdminAuthController::class, 'logout'])->name('logout');
 });
