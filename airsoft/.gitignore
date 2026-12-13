@@ -1,0 +1,10 @@
+/.phpunit.cache
+/vendor
+/node_modules
+/public/build
+/public/hot
+/storage/*.key
+/.env
+/.env.*.local
+/.idea
+/.vscode
