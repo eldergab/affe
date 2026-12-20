@@ -1679,6 +1679,10 @@
 
             const leftDropzoneEl = document.getElementById('left-dropzone');
             const rightDropzoneEl = document.getElementById('right-dropzone');
+            const leftCountEl = document.getElementById('left-count');
+            const rightCountEl = document.getElementById('right-count');
+            const totalWordsEl = document.getElementById('total-words');
+            const totalTimeEl = document.getElementById('total-time');
 
             const btnUndo = document.getElementById('btn-undo');
             const btnExport = document.getElementById('btn-export');
@@ -1868,12 +1872,6 @@
                 sourceTextEl.innerHTML = sanitizeHtml(ensureRichHtml(state.sourceText || ''));
                 wpmInputEl.value = state.wpm || 130;
                 targetMinutesInputEl.value = state.targetMinutes || 10;
-            }
-
-            function syncInputsFromState() {
-                speechTitleEl.value = state.title || '';
-                sourceTextEl.innerHTML = sanitizeHtml(ensureRichHtml(state.sourceText || ''));
-                wpmInputEl.value = state.wpm || 130;
             }
 
             // =========================================================
@@ -2110,6 +2108,79 @@
                 };
                 reader.onerror = () => showToast('Falha ao ler o arquivo selecionado.');
                 reader.readAsText(file, 'utf-8');
+            }
+
+            // =========================================================
+            // Conversão e Cópia para WhatsApp
+            // =========================================================
+            function htmlToWhatsApp(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = sanitizeHtml(ensureRichHtml(html));
+                tmp.querySelectorAll('strong, b').forEach(el => {
+                    el.replaceWith(`*${el.textContent}*`);
+                });
+                tmp.querySelectorAll('em, i').forEach(el => {
+                    el.replaceWith(`_${el.textContent}_`);
+                });
+                tmp.querySelectorAll('ul > li').forEach(el => {
+                    el.replaceWith(`• ${el.textContent.trim()}\n`);
+                });
+                tmp.querySelectorAll('ol').forEach(ol => {
+                    Array.from(ol.querySelectorAll(':scope > li')).forEach((li, i) => {
+                        li.replaceWith(`${i + 1}. ${li.textContent.trim()}\n`);
+                    });
+                });
+                tmp.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+                tmp.querySelectorAll('p, div, h2, h3, blockquote').forEach(el => {
+                    el.appendChild(document.createTextNode('\n'));
+                });
+                return (tmp.textContent || '')
+                    .replace(/\n{3,}/g, '\n\n')
+                    .trim();
+            }
+
+            function copyForWhatsApp() {
+                if (state.rightBlocks.length === 0) {
+                    showToast('Mova pelo menos um bloco para o Roteiro Organizado.');
+                    return;
+                }
+                const title = state.title.trim() || 'Roteiro de Discurso';
+                const totalWords = state.rightBlocks.reduce((acc, b) => acc + countWords(b.text), 0);
+                const totalTime = formatTimeFromWords(totalWords, state.wpm);
+                const lines = [
+                    `*${title}*`,
+                    `⏱ Tempo estimado: ${totalTime} (${totalWords} palavras)`,
+                    ''
+                ];
+                state.rightBlocks.forEach((block, idx) => {
+                    const isFocus = block.id === state.focusBlockId;
+                    lines.push(`*${idx + 1}º${isFocus ? ' ★ FOCO PRINCIPAL' : ''}:*`);
+                    lines.push(htmlToWhatsApp(block.text));
+                    lines.push('');
+                });
+                const text = lines.join('\n').trim();
+                const fallbackCopy = () => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('Roteiro copiado para WhatsApp!');
+                    } catch (err) {
+                        showToast('Não foi possível copiar automaticamente.');
+                    }
+                    document.body.removeChild(ta);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text)
+                        .then(() => showToast('Roteiro copiado para WhatsApp!'))
+                        .catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
+                }
             }
 
             // =========================================================
@@ -2524,85 +2595,4 @@
             });
 
             // =========================================================
-            // Barra de Ferramentas do Editor de Texto Rico
-            // =========================================================
-            document.querySelectorAll('.rt-btn:not(.manual-rt-btn)').forEach(btn => {
-                btn.addEventListener('mousedown', (e) => {
-                    e.preventDefault();
-                });
-                btn.addEventListener('click', () => {
-                    const cmd = btn.dataset.cmd;
-                    const val = btn.dataset.value || null;
-                    sourceTextEl.focus();
-                    document.execCommand(cmd, false, val);
-                    state.sourceText = sanitizeHtml(sourceTextEl.innerHTML);
-                    saveState();
-                });
-            });
-
-            document.querySelectorAll('.manual-rt-btn').forEach(btn => {
-                btn.addEventListener('mousedown', (e) => {
-                    e.preventDefault();
-                });
-                btn.addEventListener('click', () => {
-                    const cmd = btn.dataset.cmd;
-                    const val = btn.dataset.value || null;
-                    manualRichEditorEl.focus();
-                    document.execCommand(cmd, false, val);
-                });
-            });
-
-            // =========================================================
-            // Listeners Globais
-            // =========================================================
-            speechTitleEl.addEventListener('input', () => {
-                state.title = speechTitleEl.value;
-                saveState();
-                renderPrintArea();
-            });
-
-            sourceTextEl.addEventListener('input', () => {
-                state.sourceText = sanitizeHtml(sourceTextEl.innerHTML);
-                saveState();
-            });
-
-            wpmInputEl.addEventListener('input', () => {
-                state.wpm = Math.max(60, Math.min(300, Number(wpmInputEl.value) || 130));
-                saveState();
-                render();
-            });
-
-            targetMinutesInputEl.addEventListener('input', () => {
-                state.targetMinutes = Math.max(1, Math.min(180, Number(targetMinutesInputEl.value) || 10));
-                saveState();
-            });
-
-            manualFormEl.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const rawHtml = manualRichEditorEl.innerHTML;
-                if (!stripHtml(rawHtml)) {
-                    showToast('Escreva algum texto para adicionar o novo bloco.');
-                    manualRichEditorEl.focus();
-                    return;
-                }
-                const sanitized = sanitizeHtml(ensureRichHtml(rawHtml));
-                const dest = manualDestSelectEl.value === 'right' ? 'right' : 'left';
-                pushUndoSnapshot();
-                if (dest === 'right') {
-                    state.rightBlocks.push({ id: generateId(), text: sanitized });
-                } else {
-                    state.leftBlocks.unshift({ id: generateId(), text: sanitized });
-                }
-                manualRichEditorEl.innerHTML = '';
-                saveState();
-                render();
-                showToast(
-                    dest === 'right'
-                        ? 'Bloco formatado adicionado direto no Roteiro Organizado!'
-                        : 'Bloco formatado adicionado em Blocos Disponíveis!'
-                );
-            });
-
-            btnUndo.addEventListener('click', performUndo);
-            btnExport.addEventListener('click', exportJson);
-            btnImport.addEventListener('click', () => importFileInput.click());
+            // Barra de Ferramentas do Editor de Texto 
