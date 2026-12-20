@@ -44,7 +44,7 @@
             --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
         }
 
-        * {
+        *, *::before, *::after {
             box-sizing: border-box;
         }
 
@@ -517,25 +517,82 @@
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-        .manual-add-form {
+            gap: 10px;
+        }
+
+        .column-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
             display: flex;
+            align-items: center;
             gap: 8px;
-            padding: 12px 14px;
-            border-bottom: 1px solid var(--border-light);
+            color: var(--text-main);
+        }
+
+        .count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: var(--bg-muted);
+            color: var(--text-secondary);
+        }
+
+        .right-metrics {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .metric-chip {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
             background: #fff;
-        }
-
-        .manual-add-form input {
-            flex: 1;
-            padding: 7px 11px;
-            font-size: 0.86rem;
             border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            outline: none;
+            padding: 3px 9px;
+            border-radius: 999px;
         }
 
-        .manual-add-form input:focus {
-            border-color: var(--primary);
+        .focus-banner {
+            margin: 12px 14px 0;
+            padding: 10px 14px;
+            background: var(--focus-soft);
+            border: 1px solid var(--focus-border);
+            border-left: 4px solid var(--focus);
+            border-radius: var(--radius-sm);
+            color: var(--focus-text);
+            font-size: 0.85rem;
+        }
+
+        .focus-banner-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 2px;
+        }
+
+        .focus-banner-text {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .dropzone {
+            flex: 1;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 360px;
+            transition: background-color 0.15s ease;
         }
 
         /* =========================================================
@@ -628,49 +685,6 @@
             height: 26px;
             padding: 0 6px;
             font-size: 0.75rem;
-        }
-
-        .dropzone {
-        /* Estilos tipográficos compartilhados */
-        .rich-editor h2, .manual-editor h2, .card-text h2, .print-block-content h2 {
-            font-size: 1.22em;
-            font-weight: 800;
-            margin: 0.45em 0 0.25em;
-            line-height: 1.3;
-        }
-        .rich-editor h3, .manual-editor h3, .card-text h3, .print-block-content h3 {
-            font-size: 1.08em;
-            font-weight: 700;
-            margin: 0.4em 0 0.2em;
-            line-height: 1.35;
-        }
-        .rich-editor p, .manual-editor p, .card-text p, .print-block-content p {
-            margin: 0 0 0.45em;
-        }
-        .rich-editor p:last-child, .manual-editor p:last-child, .card-text p:last-child, .print-block-content p:last-child {
-            margin-bottom: 0;
-        }
-        .rich-editor ul, .manual-editor ul, .card-text ul, .print-block-content ul {
-            margin: 0.35em 0;
-            padding-left: 1.45em;
-            list-style-type: disc;
-        }
-        .rich-editor ol, .manual-editor ol, .card-text ol, .print-block-content ol {
-            margin: 0.35em 0;
-            padding-left: 1.45em;
-            list-style-type: decimal;
-        }
-        .rich-editor li, .manual-editor li, .card-text li, .print-block-content li {
-            margin-bottom: 0.2em;
-        }
-        .rich-editor blockquote, .manual-editor blockquote, .card-text blockquote, .print-block-content blockquote {
-            margin: 0.45em 0;
-            padding: 6px 12px;
-            border-left: 3.5px solid var(--primary);
-            background: var(--primary-soft);
-            color: var(--text-secondary);
-            border-radius: 0 6px 6px 0;
-            font-style: italic;
         }
 
         .dropzone.drag-over {
@@ -2139,8 +2153,62 @@
 
                 const leftGroup = document.createElement('div');
                 leftGroup.className = 'ctrl-group';
-                top.appendChild(badges);
-                top.appendChild(actions);
+
+                const rightGroup = document.createElement('div');
+                rightGroup.className = 'ctrl-group';
+
+                if (col === 'left') {
+                    const moveRightBtn = document.createElement('button');
+                    moveRightBtn.type = 'button';
+                    moveRightBtn.className = 'icon-btn move-right-btn';
+                    moveRightBtn.textContent = 'Levar p/ Roteiro →';
+                    moveRightBtn.addEventListener('click', () => moveBlockBetweenColumns(block.id, 'left', 'right'));
+                    leftGroup.appendChild(moveRightBtn);
+                } else {
+                    const moveLeftBtn = document.createElement('button');
+                    moveLeftBtn.type = 'button';
+                    moveLeftBtn.className = 'icon-btn';
+                    moveLeftBtn.textContent = '← Voltar';
+                    moveLeftBtn.addEventListener('click', () => moveBlockBetweenColumns(block.id, 'right', 'left'));
+                    leftGroup.appendChild(moveLeftBtn);
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'icon-btn';
+                    upBtn.textContent = '↑';
+                    upBtn.title = 'Subir prioridade';
+                    upBtn.disabled = index === 0;
+                    upBtn.addEventListener('click', () => reorderRightBlock(block.id, -1));
+                    leftGroup.appendChild(upBtn);
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.className = 'icon-btn';
+                    downBtn.textContent = '↓';
+                    downBtn.title = 'Descer prioridade';
+                    downBtn.disabled = index === total - 1;
+                    downBtn.addEventListener('click', () => reorderRightBlock(block.id, 1));
+                    leftGroup.appendChild(downBtn);
+
+                    const focusBtn = document.createElement('button');
+                    focusBtn.type = 'button';
+                    focusBtn.className = 'icon-btn' + (isFocus ? ' active-star' : '');
+                    focusBtn.textContent = isFocus ? '★ Foco' : '☆ Foco';
+                    focusBtn.title = 'Definir como Foco Principal';
+                    focusBtn.addEventListener('click', () => toggleFocus(block.id));
+                    rightGroup.appendChild(focusBtn);
+                }
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'icon-btn delete-btn';
+                delBtn.textContent = '✕';
+                delBtn.title = 'Excluir bloco';
+                delBtn.addEventListener('click', () => deleteBlock(block.id, col));
+                rightGroup.appendChild(delBtn);
+
+                controls.appendChild(leftGroup);
+                controls.appendChild(rightGroup);
 
                 // Barra de formatação inline (exibida ao editar o card)
                 const inlineToolbar = document.createElement('div');
@@ -2188,9 +2256,10 @@
                     updateBlockText(block.id, col, content.innerHTML);
                 });
 
-                card.appendChild(top);
+                card.appendChild(head);
                 card.appendChild(inlineToolbar);
                 card.appendChild(content);
+                card.appendChild(controls);
                 return card;
             }
 
