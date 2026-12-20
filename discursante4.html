@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -2595,4 +2594,235 @@
             });
 
             // =========================================================
-            // Barra de Ferramentas do Editor de Texto 
+            // Barra de Ferramentas do Editor de Texto Rico
+            // =========================================================
+            document.querySelectorAll('.rt-btn:not(.manual-rt-btn)').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                });
+                btn.addEventListener('click', () => {
+                    const cmd = btn.dataset.cmd;
+                    const val = btn.dataset.value || null;
+                    sourceTextEl.focus();
+                    document.execCommand(cmd, false, val);
+                    state.sourceText = sanitizeHtml(sourceTextEl.innerHTML);
+                    saveState();
+                });
+            });
+
+            document.querySelectorAll('.manual-rt-btn').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                });
+                btn.addEventListener('click', () => {
+                    const cmd = btn.dataset.cmd;
+                    const val = btn.dataset.value || null;
+                    manualRichEditorEl.focus();
+                    document.execCommand(cmd, false, val);
+                });
+            });
+
+            // =========================================================
+            // Listeners Globais
+            // =========================================================
+            speechTitleEl.addEventListener('input', () => {
+                state.title = speechTitleEl.value;
+                saveState();
+                renderPrintArea();
+            });
+
+            sourceTextEl.addEventListener('input', () => {
+                state.sourceText = sanitizeHtml(sourceTextEl.innerHTML);
+                saveState();
+            });
+
+            wpmInputEl.addEventListener('input', () => {
+                state.wpm = Math.max(60, Math.min(300, Number(wpmInputEl.value) || 130));
+                saveState();
+                render();
+            });
+
+            targetMinutesInputEl.addEventListener('input', () => {
+                state.targetMinutes = Math.max(1, Math.min(180, Number(targetMinutesInputEl.value) || 10));
+                saveState();
+            });
+
+            manualFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const rawHtml = manualRichEditorEl.innerHTML;
+                if (!stripHtml(rawHtml)) {
+                    showToast('Escreva algum texto para adicionar o novo bloco.');
+                    manualRichEditorEl.focus();
+                    return;
+                }
+                const sanitized = sanitizeHtml(ensureRichHtml(rawHtml));
+                const dest = manualDestSelectEl.value === 'right' ? 'right' : 'left';
+                pushUndoSnapshot();
+                if (dest === 'right') {
+                    state.rightBlocks.push({ id: generateId(), text: sanitized });
+                } else {
+                    state.leftBlocks.unshift({ id: generateId(), text: sanitized });
+                }
+                manualRichEditorEl.innerHTML = '';
+                saveState();
+                render();
+                showToast(
+                    dest === 'right'
+                        ? 'Bloco formatado adicionado direto no Roteiro Organizado!'
+                        : 'Bloco formatado adicionado em Blocos Disponíveis!'
+                );
+            });
+
+            btnUndo.addEventListener('click', performUndo);
+            btnSplit.addEventListener('click', handleSplit);
+            btnLoadExample.addEventListener('click', () => {
+                pushUndoSnapshot();
+                state.title = SAMPLE_TITLE;
+                state.sourceText = SAMPLE_TEXT;
+                state.leftBlocks = splitHtmlIntoBlocks(SAMPLE_TEXT, 'paragraphs').map(c => ({
+                    id: generateId(),
+                    text: c
+                }));
+                state.rightBlocks = [];
+                state.focusBlockId = null;
+                syncInputsFromState();
+                saveState();
+                render();
+                showToast('Exemplo carregado com sucesso!');
+            });
+            btnExport.addEventListener('click', exportJson);
+            btnImport.addEventListener('click', () => importFileInput.click());
+            importFileInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) importJsonFile(file);
+                importFileInput.value = '';
+            });
+
+            btnClear.addEventListener('click', () => confirmModalEl.classList.remove('hidden'));
+            modalCancelEl.addEventListener('click', () => confirmModalEl.classList.add('hidden'));
+            modalConfirmEl.addEventListener('click', () => {
+                pushUndoSnapshot();
+                state = {
+                    title: '',
+                    sourceText: '',
+                    wpm: 130,
+                    targetMinutes: 10,
+                    leftBlocks: [],
+                    rightBlocks: [],
+                    focusBlockId: null,
+                    updatedAt: new Date().toISOString()
+                };
+                syncInputsFromState();
+                saveState();
+                render();
+                confirmModalEl.classList.add('hidden');
+                showToast('Novo roteiro iniciado.');
+            });
+
+            btnWhatsapp.addEventListener('click', copyForWhatsApp);
+            btnPrint.addEventListener('click', () => {
+                renderPrintArea();
+                window.print();
+            });
+
+            btnTeleprompter.addEventListener('click', openTeleprompter);
+            tpExitEl.addEventListener('click', closeTeleprompter);
+            tpTimerToggleEl.addEventListener('click', toggleTpTimer);
+            tpTimerResetEl.addEventListener('click', resetTpTimer);
+            tpPrevEl.addEventListener('click', () => {
+                tpIndex--;
+                renderTeleprompter();
+            });
+            tpNextEl.addEventListener('click', () => {
+                tpIndex++;
+                renderTeleprompter();
+            });
+            tpFontDecEl.addEventListener('click', () => {
+                tpFontScale = Math.max(0.7, Number((tpFontScale - 0.12).toFixed(2)));
+                tpFontSize = Math.max(20, tpFontSize - 4);
+                renderTeleprompter();
+            });
+            tpFontIncEl.addEventListener('click', () => {
+                tpFontScale = Math.min(2.1, Number((tpFontScale + 0.12).toFixed(2)));
+                tpFontSize = Math.min(72, tpFontSize + 4);
+                renderTeleprompter();
+            });
+
+            // Navegação por gesto horizontal no Teleprompter (celular/tablet)
+            const tpStageEl = document.querySelector('.tp-stage');
+            if (tpStageEl) {
+                tpStageEl.addEventListener('touchstart', (e) => {
+                    if (!e.touches || e.touches.length !== 1) return;
+                    tpTouchStartX = e.touches[0].clientX;
+                    tpTouchStartY = e.touches[0].clientY;
+                }, { passive: true });
+
+                tpStageEl.addEventListener('touchend', (e) => {
+                    if (!e.changedTouches || e.changedTouches.length !== 1) return;
+                    const dx = e.changedTouches[0].clientX - tpTouchStartX;
+                    const dy = e.changedTouches[0].clientY - tpTouchStartY;
+                    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                        if (dx < 0 && tpIndex < state.rightBlocks.length - 1) {
+                            tpIndex++;
+                            renderTeleprompter();
+                        } else if (dx > 0 && tpIndex > 0) {
+                            tpIndex--;
+                            renderTeleprompter();
+                        }
+                    }
+                }, { passive: true });
+            }
+
+            window.addEventListener('resize', () => {
+                if (!tpOverlayEl.classList.contains('hidden')) {
+                    renderTeleprompter();
+                }
+            });
+
+            // Atalhos de Teclado (Ctrl+Z e Teleprompter)
+            document.addEventListener('keydown', (e) => {
+                const inTp = !tpOverlayEl.classList.contains('hidden');
+                if (inTp) {
+                    if (e.key === 'Escape') {
+                        closeTeleprompter();
+                    } else if (e.key === 'ArrowRight' || e.key === ' ') {
+                        e.preventDefault();
+                        tpIndex++;
+                        renderTeleprompter();
+                    } else if (e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        tpIndex--;
+                        renderTeleprompter();
+                    }
+                    return;
+                }
+
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                    const tag = document.activeElement ? document.activeElement.tagName : '';
+                    const isEditingText = tag === 'INPUT' || document.activeElement?.isContentEditable;
+                    if (!isEditingText) {
+                        e.preventDefault();
+                        performUndo();
+                    }
+                }
+            });
+
+            // Inicialização
+            const loaded = loadState();
+            if (!loaded) {
+                state.title = SAMPLE_TITLE;
+                state.sourceText = SAMPLE_TEXT;
+                state.leftBlocks = splitHtmlIntoBlocks(SAMPLE_TEXT, 'paragraphs').map(c => ({
+                    id: generateId(),
+                    text: c
+                }));
+                state.updatedAt = new Date().toISOString();
+                saveState(false);
+            }
+            syncInputsFromState();
+            saveIndicatorTextEl.textContent = `Salvo automaticamente às ${formatHMS(state.updatedAt)}`;
+            render();
+        })();
+    </script>
+</body>
+</html>
