@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Discurso e Roteiro</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Estilos de Drag and Drop */
+        .draggable-card {
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+        }
+        .draggable-card:active {
+            cursor: grabbing;
+        }
+        .draggable-card.dragging {
+            opacity: 0.45;
+            transform: scale(0.98);
+        }
+        .drop-zone-active {
+            background-color: #eef2ff !important;
+            border-color: #6366f1 !important;
+            box-shadow: inset 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+        .drag-over-top {
+            border-top: 3px solid #4f46e5 !important;
+        }
+        .drag-over-bottom {
+            border-bottom: 3px solid #4f46e5 !important;
+        }
+
+        /* Scrollbar sutil */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Regras de Impressão limpas */
+        @media print {
+            @page {
+                margin: 18mm 16mm;
+                size: A4 portrait;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-size: 12pt;
+                line-height: 1.6;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            #workspace-grid {
+                display: block !important;
+            }
+            #right-column {
+                width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                background: transparent !important;
+            }
+            .print-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
+        .print-only {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Cabeçalho (Oculto na impressão) -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                    <!-- Ícone SVG: Roteiro / Microfone -->
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight leading-tight">
+                        Organizador de Discurso e Roteiro
+                    </h1>
+                    <p class="text-xs sm:text-sm text-slate-500">
+                        Separe seu texto em blocos, arraste os essenciais para a direita, priorize a fala e imprima.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Botões de Ação -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-load-example" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg border border-indigo-200 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                    Carregar Exemplo
+                </button>
+                <button id="btn-clear-all" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-white hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 rounded-lg border border-slate-300 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                    Limpar Tudo
+                </button>
+                <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    Imprimir Roteiro
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificação Toast (substitui alert) -->
+    <div id="toast" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 border border-slate-700">
+            <span id="toast-icon" class="text-emerald-400">✓</span>
+            <span id="toast-message">Ação realizada com sucesso.</span>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação Customizado (substitui confirm) -->
+    <div id="confirm-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-6">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">Limpar todo o trabalho?</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Isso removerá o texto digitado, os blocos originais e o roteiro priorizado. Esta ação não pode ser desfeita.
+            </p>
+            <div class="flex justify-end gap-2">
+                <button id="btn-cancel-clear" type="button" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+                    Cancelar
+                </button>
+                <button id="btn-confirm-clear" type="button" class="px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">
+                    Sim, limpar tudo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Seção de Entrada de Texto (Oculta na impressão) -->
+        <section class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                <label for="source-text" class="text-sm font-semibold text-slate-800 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center">1</span>
+                    Cole seu texto, discurso ou tema abaixo
+                </label>
+                <div class="flex items-center gap-3 text-xs text-slate-600 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+                    <span class="font-medium text-slate-700">Separar por:</span>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="split-mode" value="paragraphs" checked class="text-indigo-600 focus:ring-indigo-500">
+                        <span>Parágrafos</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="radio" name="split-mode" value="sentences" class="text-indigo-600 focus:ring-indigo-500">
+                        <span>Frases</span>
+                    </label>
+                </div>
+            </div>
+
+            <textarea
+                id="source-text"
+                rows="4"
+                placeholder="Cole aqui o seu discurso, anotações ou texto completo. Você pode separar parágrafos com Enter ou escolher separar por frases (ponto final, exclamação ou interrogação)..."
+                class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 resize-y transition"
+            ></textarea>
+
+            <div class="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <label for="speech-title-input" class="text-xs font-medium text-slate-600 whitespace-nowrap">Título do roteiro:</label>
+                    <input
+                        id="speech-title-input"
+                        type="text"
+                        placeholder="Ex: Palestra sobre Inovação"
+                        class="w-full sm:w-64 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    >
+                </div>
+                <button id="btn-split" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7"></path>
+                    </svg>
+                    Separar em Blocos
+                </button>
+            </div>
+        </section>
+
+        <!-- Área de Impressão Exclusiva (Cabeçalho limpo) -->
+        <div class="print-only mb-8 border-b-2 border-slate-900 pb-4">
+            <h1 id="print-doc-title" class="text-2xl font-bold text-slate-900">Roteiro de Discurso Organizado</h1>
+            <div class="flex justify-between items-center text-sm text-slate-600 mt-1">
+                <span>Gerado em: <span id="print-doc-date"></span></span>
+                <span>Total de blocos priorizados: <span id="print-doc-count">0</span></span>
+            </div>
+        </div>
+
+        <!-- Seção de Impressão: Bloco de Foco Principal -->
+        <div id="print-focus-box" class="print-only hidden mb-8 p-5 border-2 border-amber-500 bg-amber-50/50 rounded-xl">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-800 mb-1">
+                ★ Assunto de Foco / Bloco Principal
+            </div>
+            <p id="print-focus-text" class="text-base font-medium text-slate-900 leading-relaxed"></p>
+        </div>
+
+        <!-- Seção de Impressão: Lista Ordenada -->
+        <div id="print-ordered-list" class="print-only space-y-5"></div>
+
+        <!-- Área de Trabalho em Duas Colunas (Oculta na impressão pois imprimimos o formato limpo acima) -->
+        <section id="workspace-grid" class="no-print grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+
+            <!-- Coluna Esquerda: Blocos Originais / Banco de Ideias -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col min-h-[420px]">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center">2</span>
+                            Blocos Originais / Banco de Ideias
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Arraste os blocos importantes para a coluna da direita.</p>
+                    </div>
+                    <span id="left-count" class="px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-700 rounded-full">0</span>
+                </div>
+
+                <!-- Formulário rápido para adicionar bloco manual -->
+                <div class="px-4 pt-3 pb-2 border-b border-slate-50 bg-slate-50/60">
+                    <form id="add-manual-form" class="flex gap-2">
+                        <input
+                            id="manual-block-input"
+                            type="text"
+                            placeholder="Adicionar nova ideia ou tópico manualmente..."
+                            class="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                        >
+                        <button type="submit" class="px-3 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg transition whitespace-nowrap">
+                            + Adicionar
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Drop Zone Esquerda -->
+                <div
+                    id="left-list"
+                    data-column="left"
+                    class="flex-1 p-4 space-y-3 rounded-b-2xl border-2 border-transparent transition-colors min-h-[300px]"
+                >
+                    <!-- Cards inseridos via JS -->
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Roteiro Priorizado -->
+            <div id="right-column" class="bg-white rounded-2xl border-2 border-indigo-100 shadow-sm flex flex-col min-h-[420px]">
+                <div class="p-4 sm:p-5 border-b border-indigo-100 bg-indigo-50/40 rounded-t-2xl flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-indigo-950 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                            Roteiro Priorizado — Arraste para cá
+                        </h2>
+                        <p class="text-xs text-indigo-700/80 mt-0.5">Ordene a prioridade da fala e destaque o foco principal com a estrela.</p>
+                    </div>
+                    <span id="right-count" class="px-2.5 py-1 text-xs font-semibold bg-indigo-600 text-white rounded-full">0</span>
+                </div>
+
+                <!-- Resumo do Foco Principal (quando selecionado) -->
+                <div id="focus-banner" class="hidden mx-4 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start gap-2.5">
+                    <span class="text-amber-500 text-base leading-none mt-0.5">★</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Assunto de Foco Selecionado</div>
+                        <p id="focus-banner-text" class="text-xs text-amber-950 line-clamp-2 mt-0.5"></p>
+                    </div>
+                </div>
+
+                <!-- Drop Zone Direita -->
+                <div
+                    id="right-list"
+                    data-column="right"
+                    class="flex-1 p-4 space-y-3 rounded-b-2xl border-2 border-transparent transition-colors min-h-[300px]"
+                >
+                    <!-- Cards inseridos via JS -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Rodapé (Oculto na impressão) -->
+    <footer class="no-print border-t border-slate-200 bg-white py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <span>Organizador de Discurso e Roteiro — Seus dados ficam salvos localmente no navegador.</span>
+            <span>Dica: clique no texto de qualquer bloco para editá-lo diretamente.</span>
+        </div>
+    </footer>
+
+    <!-- Lógica da Aplicação -->
+    <script>
+        (function () {
+            'use strict';
+
+            // Chave do localStorage para persistência automática
+            const STORAGE_KEY = 'organizador_discurso_roteiro_v1';
+
+            // Estado da aplicação
+            let state = {
+                title: '',
+                sourceText: '',
+                leftBlocks: [],   // [{ id, text }]
+                rightBlocks: [],  // [{ id, text }]
+                focusBlockId: null
+            };
+
+            // Referências DOM
+            const sourceTextEl = document.getElementById('source-text');
+            const speechTitleEl = document.getElementById('speech-title-input');
+            const leftListEl = document.getElementById('left-list');
+            const rightListEl = document.getElementById('right-list');
+            const leftCountEl = document.getElementById('left-count');
+            const rightCountEl = document.getElementById('right-count');
+            const focusBannerEl = document.getElementById('focus-banner');
+            const focusBannerTextEl = document.getElementById('focus-banner-text');
+            const manualFormEl = document.getElementById('add-manual-form');
+            const manualInputEl = document.getElementById('manual-block-input');
+
+            // Botões
+            const btnSplit = document.getElementById('btn-split');
+            const btnLoadExample = document.getElementById('btn-load-example');
+            const btnClearAll = document.getElementById('btn-clear-all');
+            const btnPrint = document.getElementById('btn-print');
+
+            // Modal e Toast
+            const confirmModal = document.getElementById('confirm-modal');
+            const btnCancelClear = document.getElementById('btn-cancel-clear');
+            const btnConfirmClear = document.getElementById('btn-confirm-clear');
+            const toastEl = document.getElementById('toast');
+            const toastMsgEl = document.getElementById('toast-message');
+            let toastTimer = null;
+
+            // Variáveis de controle para Drag & Drop
+            let draggedItem = null; // { id, fromCol }
+
+            // Exemplo pré-carregado
+            const SAMPLE_TITLE = 'Comunicação Eficaz e Liderança';
+            const SAMPLE_TEXT = `Bom dia a todos! Hoje quero compartilhar uma reflexão sobre como a comunicação clara transforma equipes e gera resultados reais.
+
+Muitas vezes acreditamos que falar bem significa usar palavras difíceis, mas a verdadeira liderança está na capacidade de simplificar ideias complexas para que todos compreendam a mesma direção.
+
+Um estudo interno recente mostrou que projetos com alinhamento semanal claro reduzem retrabalho em até 40% e aumentam a confiança entre os colegas.
+
+O ponto central da nossa jornada é: ouvir ativamente antes de responder. Quando entendemos a real necessidade do outro, nossa fala ganha propósito e empatia.
+
+Para encerrar, convido cada um de vocês a escolher uma conversa importante esta semana e praticar a escuta atenta e a objetividade. Obrigado!`;
+
+            // Utilitários
+            function generateId() {
+                return 'blk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function showToast(message) {
+                toastMsgEl.textContent = message;
+                toastEl.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+                }, 2600);
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (err) {
+                    // Ignora caso o navegador bloqueie localStorage
+                }
+            }
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        if (parsed && Array.isArray(parsed.leftBlocks) && Array.isArray(parsed.rightBlocks)) {
+                            state = {
+                                title: parsed.title || '',
+                                sourceText: parsed.sourceText || '',
+                                leftBlocks: parsed.leftBlocks,
+                                rightBlocks: parsed.rightBlocks,
+                                focusBlockId: parsed.focusBlockId || null
+                            };
+                            return true;
+                        }
+                    }
+                } catch (err) {
+                    // Falha silenciosa
+                }
+                return false;
+            }
+
+            // Separação de texto em blocos
+            function splitTextIntoBlocks(rawText, mode) {
+                const cleaned = rawText.trim();
+                if (!cleaned) return [];
+
+                let chunks = [];
+                if (mode === 'sentences') {
+                    // Divide por pontuação final (. ! ?) seguida de espaço ou fim de linha
+                    chunks = cleaned
+                        .replace(/\n+/g, ' ')
+                        .split(/(?<=[.!?])\s+/)
+                        .map(s => s.trim())
+                        .filter(Boolean);
+                } else {
+                    // Divide por quebras de linha (duplas ou simples) ignorando vazios
+                    chunks = cleaned
+                        .split(/\n+/)
+                        .map(p => p.trim())
+                        .filter(Boolean);
+                }
+                return chunks;
+            }
+
+            function handleSplit() {
+                const text = sourceTextEl.value;
+                if (!text.trim()) {
+                    showToast('Cole algum texto antes de separar em blocos.');
+                    sourceTextEl.focus();
+                    return;
+                }
+                const mode = document.querySelector('input[name="split-mode"]:checked').value;
+                const chunks = splitTextIntoBlocks(text, mode);
+
+                if (chunks.length === 0) {
+                    showToast('Nenhum bloco válido encontrado.');
+                    return;
+                }
+
+                state.sourceText = text;
+                state.leftBlocks = chunks.map(chunk => ({
+                    id: generateId(),
+                    text: chunk
+                }));
+                saveState();
+                render();
+                showToast(`${chunks.length} bloco(s) separado(s) com sucesso!`);
+            }
+
+            // Ações de manipulação de blocos
+            function moveBlock(id, fromCol, toCol, targetIndex = null) {
+                const fromArr = fromCol === 'left' ? state.leftBlocks : state.rightBlocks;
+                const toArr = toCol === 'left' ? state.leftBlocks : state.rightBlocks;
+
+                const idx = fromArr.findIndex(b => b.id === id);
+                if (idx === -1) return;
+
+                const [item] = fromArr.splice(idx, 1);
+
+                // Se saiu da direita e era o foco principal, limpa o foco
+                if (fromCol === 'right' && toCol === 'left' && state.focusBlockId === id) {
+                    state.focusBlockId = null;
+                }
+
+                if (targetIndex !== null && targetIndex >= 0 && targetIndex <= toArr.length) {
+                    // Ajuste se for reordenação na mesma coluna e movendo para baixo
+                    const adjustedIndex = (fromCol === toCol && idx < targetIndex) ? targetIndex - 1 : targetIndex;
+                    toArr.splice(Math.max(0, adjustedIndex), 0, item);
+                } else {
+                    toArr.push(item);
+                }
+
+                saveState();
+                render();
+            }
+
+            function reorderRightBlock(index, direction) {
+                const newIndex = index + direction;
+                if (newIndex < 0 || newIndex >= state.rightBlocks.length) return;
+                const [item] = state.rightBlocks.splice(index, 1);
+                state.rightBlocks.splice(newIndex, 0, item);
+                saveState();
+                render();
+            }
+
+            function toggleFocus(id) {
+                state.focusBlockId = (state.focusBlockId === id) ? null : id;
+                saveState();
+                render();
+            }
+
+            function deleteBlock(id, col) {
+                if (col === 'left') {
+                    state.leftBlocks = state.leftBlocks.filter(b => b.id !== id);
+                } else {
+                    state.rightBlocks = state.rightBlocks.filter(b => b.id !== id);
+                    if (state.focusBlockId === id) state.focusBlockId = null;
+                }
+                saveState();
+                render();
+            }
+
+            function updateBlockText(id, col, newText) {
+                const arr = col === 'left' ? state.leftBlocks : state.rightBlocks;
+                const block = arr.find(b => b.id === id);
+                if (block && newText.trim()) {
+                    block.text = newText.trim();
+                    saveState();
+                    renderFocusBanner();
+                    renderPrintView();
+                }
+            }
+
+            // Construção de um card DOM
+            function createCardElement(block, col, index) {
+                const isRight = col === 'right';
+                const isFocus = isRight && state.focusBlockId === block.id;
+
+                const card = document.createElement('article');
+                card.draggable = true;
+                card.dataset.id = block.id;
+                card.dataset.col = col;
+                card.dataset.index = index;
+
+                card.className = [
+                    'draggable-card group relative rounded-xl p-3.5 border transition-all',
+                    isFocus
+                        ? 'bg-amber-50/70 border-amber-400 ring-2 ring-amber-200 shadow-sm'
+                        : isRight
+                            ? 'bg-white border-indigo-200 hover:border-indigo-400 shadow-xs hover:shadow-sm'
+                            : 'bg-slate-50/80 border-slate-200 hover:border-slate-300 hover:bg-white shadow-xs'
+                ].join(' ');
+
+                // Cabeçalho do card
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between gap-2 mb-2';
+
+                const leftMeta = document.createElement('div');
+                leftMeta.className = 'flex items-center gap-2 min-w-0';
+
+                // Ícone de arrastar (grip)
+                const grip = document.createElement('span');
+                grip.className = 'text-slate-400 group-hover:text-slate-600 cursor-grab select-none shrink-0';
+                grip.title = 'Arrastar bloco';
+                grip.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M7 2a2 2 0 10.001 4.001A2 2 0 007 2zm0 6a2 2 0 10.001 4.001A2 2 0 007 8zm0 6a2 2 0 10.001 4.001A2 2 0 007 14zm6-8a2 2 0 10-.001-4.001A2 2 0 0013 6zm0 2a2 2 0 10.001 4.001A2 2 0 0013 8zm0 6a2 2 0 10.001 4.001A2 2 0 0013 14z"></path></svg>`;
+                leftMeta.appendChild(grip);
+
+                if (isRight) {
+                    const badge = document.createElement('span');
+                    badge.className = isFocus
+                        ? 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-white shrink-0'
+                        : 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-100 text-indigo-800 shrink-0';
+                    badge.textContent = `${index + 1}º`;
+                    leftMeta.appendChild(badge);
+
+                    if (isFocus) {
+                        const focusBadge = document.createElement('span');
+                        focusBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-amber-200 text-amber-900 truncate';
+                        focusBadge.textContent = '★ Foco Principal';
+                        leftMeta.appendChild(focusBadge);
+                    }
+                } else {
+                    const label = document.createElement('span');
+                    label.className = 'text-[11px] font-medium text-slate-400';
+                    label.textContent = `Bloco #${index + 1}`;
+                    leftMeta.appendChild(label);
+                }
+
+                // Botões de ação do card
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-1 shrink-0';
+
+                if (isRight) {
+                    // Botão Estrela (Foco Principal)
+                    const btnFocus = document.createElement('button');
+                    btnFocus.type = 'button';
+                    btnFocus.title = isFocus ? 'Remover Foco Principal' : 'Definir como Foco Principal';
+                    btnFocus.className = isFocus
+                        ? 'p-1 rounded-lg bg-amber-100 text-amber-600 hover:bg-amber-200 transition'
+                        : 'p-1 rounded-lg text-slate-400 hover:text-amber-500 hover:bg-amber-50 transition';
+                    btnFocus.innerHTML = `<svg class="w-4 h-4" fill="${isFocus ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>`;
+                    btnFocus.addEventListener('click', () => toggleFocus(block.id));
+                    actions.appendChild(btnFocus);
+
+                    // Botão Subir
+                    const btnUp = document.createElement('button');
+                    btnUp.type = 'button';
+                    btnUp.title = 'Subir prioridade';
+                    btnUp.disabled = index === 0;
+                    btnUp.className = 'p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 disabled:pointer-events-none transition';
+                    btnUp.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"></path></svg>`;
+                    btnUp.addEventListener('click', () => reorderRightBlock(index, -1));
+                    actions.appendChild(btnUp);
+
+                    // Botão Descer
+                    const btnDown = document.createElement('button');
+                    btnDown.type = 'button';
+                    btnDown.title = 'Descer prioridade';
+                    btnDown.disabled = index === state.rightBlocks.length - 1;
+                    btnDown.className = 'p-1 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 disabled:opacity-30 disabled:pointer-events-none transition';
+                    btnDown.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>`;
+                    btnDown.addEventListener('click', () => reorderRightBlock(index, 1));
+                    actions.appendChild(btnDown);
+
+                    // Mover de volta para a esquerda
+                    const btnBack = document.createElement('button');
+                    btnBack.type = 'button';
+                    btnBack.title = 'Devolver para Blocos Originais';
+                    btnBack.className = 'p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition';
+                    btnBack.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>`;
+                    btnBack.addEventListener('click', () => moveBlock(block.id, 'right', 'left'));
+                    actions.appendChild(btnBack);
+                } else {
+                    // Mover para a direita (ótimo para mobile)
+                    const btnMoveRight = document.createElement('button');
+                    btnMoveRight.type = 'button';
+                    btnMoveRight.title = 'Enviar para Roteiro Priorizado';
+                    btnMoveRight.className = 'inline-flex items-center gap-1 px-2 py-1 text-[11px] font-semibold rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition';
+                    btnMoveRight.innerHTML = `<span>Priorizar</span><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>`;
+                    btnMoveRight.addEventListener('click', () => moveBlock(block.id, 'left', 'right'));
+                    actions.appendChild(btnMoveRight);
+                }
+
+                // Excluir bloco
+                const btnDelete = document.createElement('button');
+                btnDelete.type = 'button';
+                btnDelete.title = 'Excluir bloco';
+                btnDelete.className = 'p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition';
+                btnDelete.innerHTML = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                btnDelete.addEventListener('click', () => deleteBlock(block.id, col));
+                actions.appendChild(btnDelete);
+
+                header.appendChild(leftMeta);
+                header.appendChild(actions);
+
+                // Texto editável inline
+                const content = document.createElement('div');
+                content.className = 'text-sm text-slate-800 leading-relaxed whitespace-pre-wrap outline-none rounded-md px-1 -mx-1 focus:bg-white focus:ring-2 focus:ring-indigo-300';
+                content.contentEditable = 'true';
+                content.spellcheck = true;
+                content.textContent = block.text;
+                content.title = 'Clique para editar o texto';
+
+                // Desativa draggable enquanto o usuário edita o texto
+                content.addEventListener('focus', () => { card.draggable = false; });
+                content.addEventListener('blur', () => {
+                    card.draggable = true;
+                    updateBlockText(block.id, col, content.textContent);
+                });
+
+                card.appendChild(header);
+                card.appendChild(content);
+
+                // Eventos de Drag & Drop no Card
+                card.addEventListener('dragstart', (e) => {
+                    draggedItem = { id: block.id, fromCol: col };
+                    card.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', block.id);
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    clearDragIndicators();
+                    draggedItem = null;
+                });
+
+                card.addEventListener('dragover', (e) => {
+                    if (!draggedItem || draggedItem.id === block.id) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const rect = card.getBoundingClientRect();
+                    const isTopHalf = (e.clientY - rect.top) < (rect.height / 2);
+                    card.classList.toggle('drag-over-top', isTopHalf);
+                    card.classList.toggle('drag-over-bottom', !isTopHalf);
+                });
+
+                card.addEventListener('dragleave', () => {
+                    card.classList.remove('drag-over-top', 'drag-over-bottom');
+                });
+
+                card.addEventListener('drop', (e) => {
+                    if (!draggedItem || draggedItem.id === block.id) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const rect = card.getBoundingClientRect();
+                    const isTopHalf = (e.clientY - rect.top) < (rect.height / 2);
+                    const targetIndex = isTopHalf ? index : index + 1;
+                    moveBlock(draggedItem.id, draggedItem.fromCol, col, targetIndex);
+                    clearDragIndicators();
+                });
+
+                return card;
+            }
+
+            function clearDragIndicators() {
+                document.querySelectorAll('.drag-over-top, .drag-over-bottom').forEach(el => {
+                    el.classList.remove('drag-over-top', 'drag-over-bottom');
+                });
+                leftListEl.classList.remove('drop-zone-active');
+                rightListEl.classList.remove('drop-zone-active');
+            }
+
+            function setupDropZone(zoneEl, colName) {
+                zoneEl.addEventListener('dragover', (e) => {
+                    if (!draggedItem) return;
+                    e.preventDefault();
+                    zoneEl.classList.add('drop-zone-active');
+                });
+
+                zoneEl.addEventListener('dragleave', (e) => {
+                    if (!zoneEl.contains(e.relatedTarget)) {
+                        zoneEl.classList.remove('drop-zone-active');
+                    }
+                });
+
+                zoneEl.addEventListener('drop', (e) => {
+                    if (!draggedItem) return;
+                    e.preventDefault();
+                    moveBlock(draggedItem.id, draggedItem.fromCol, colName, null);
+                    clearDragIndicators();
+                });
+            }
+
+            function renderFocusBanner() {
+                const focusBlock = state.rightBlocks.find(b => b.id === state.focusBlockId);
+                if (focusBlock) {
+                    focusBannerEl.classList.remove('hidden');
+                    focusBannerTextEl.textContent = focusBlock.text;
+                } else {
+                    focusBannerEl.classList.add('hidden');
+                    focusBannerTextEl.textContent = '';
+                }
+            }
+
+            function renderPrintView() {
+                const docTitle = state.title.trim() || 'Roteiro de Discurso Organizado';
+                document.getElementById('print-doc-title').textContent = docTitle;
+                document.getElementById('print-doc-date').textContent = new Date().toLocaleDateString('pt-BR', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric'
+                });
+                document.getElementById('print-doc-count').textContent = state.rightBlocks.length;
+
+                const focusBox = document.getElementById('print-focus-box');
+                const focusText = document.getElementById('print-focus-text');
+                const focusBlock = state.rightBlocks.find(b => b.id === state.focusBlockId);
+
+                if (focusBlock) {
+                    focusBox.classList.remove('hidden');
+                    focusText.textContent = focusBlock.text;
+                } else {
+                    focusBox.classList.add('hidden');
+                    focusText.textContent = '';
+                }
+
+                const orderedList = document.getElementById('print-ordered-list');
+                orderedList.innerHTML = '';
+
+                if (state.rightBlocks.length === 0) {
+                    orderedList.innerHTML = '<p class="text-slate-500 italic">Nenhum bloco foi priorizado na coluna da direita ainda.</p>';
+                    return;
+                }
+
+                state.rightBlocks.forEach((block, idx) => {
+                    const isFocus = block.id === state.focusBlockId;
+                    const item = document.createElement('div');
+                    item.className = 'print-card pb-4 border-b border-slate-200';
+                    item.innerHTML = `
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="font-bold text-slate-900">${idx + 1}º Prioridade</span>
+                            ${isFocus ? '<span class="text-xs font-bold uppercase px-2 py-0.5 border border-amber-500 text-amber-800 rounded">★ Foco Principal</span>' : ''}
+                        </div>
+                        <p class="text-slate-900 whitespace-pre-wrap">${escapeHtml(block.text)}</p>
+                    `;
+                    orderedList.appendChild(item);
+                });
+            }
+
+            function escapeHtml(str) {
+                return str
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function render() {
+                leftCountEl.textContent = state.leftBlocks.length;
+                rightCountEl.textContent = state.rightBlocks.length;
+
+                // Renderiza coluna esquerda
+                leftListEl.innerHTML = '';
+                if (state.leftBlocks.length === 0) {
+                    leftListEl.innerHTML = `
+                        <div class="h-full min-h-[200px] flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-slate-200 rounded-xl text-slate-400">
+                            <svg class="w-8 h-8 mb-2 opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                            <p class="text-sm font-medium text-slate-500">Nenhum bloco por aqui</p>
+                            <p class="text-xs mt-1">Cole seu texto acima e clique em "Separar em Blocos" ou adicione manualmente.</p>
+                        </div>
+                    `;
+                } else {
+                    state.leftBlocks.forEach((block, i) => {
+                        leftListEl.appendChild(createCardElement(block, 'left', i));
+                    });
+                }
+
+                // Renderiza coluna direita
+                rightListEl.innerHTML = '';
+                if (state.rightBlocks.length === 0) {
+                    rightListEl.innerHTML = `
+                        <div class="h-full min-h-[200px] flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-indigo-200 rounded-xl text-indigo-400 bg-indigo-50/20">
+                            <svg class="w-8 h-8 mb-2 opacity-70" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                            </svg>
+                            <p class="text-sm font-semibold text-indigo-700">Arraste os blocos importantes para cá</p>
+                            <p class="text-xs text-indigo-600/80 mt-1">Depois ordene a sequência da fala e marque o bloco de foco principal.</p>
+                        </div>
+                    `;
+                } else {
+                    state.rightBlocks.forEach((block, i) => {
+                        rightListEl.appendChild(createCardElement(block, 'right', i));
+                    });
+                }
+
+                renderFocusBanner();
+                renderPrintView();
+            }
+
+            // Listeners globais
+            btnSplit.addEventListener('click', handleSplit);
+
+            speechTitleEl.addEventListener('input', () => {
+                state.title = speechTitleEl.value;
+                saveState();
+                renderPrintView();
+            });
+
+            sourceTextEl.addEventListener('input', () => {
+                state.sourceText = sourceTextEl.value;
+                saveState();
+            });
+
+            manualFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const val = manualInputEl.value.trim();
+                if (!val) return;
+                state.leftBlocks.unshift({ id: generateId(), text: val });
+                manualInputEl.value = '';
+                saveState();
+                render();
+                showToast('Bloco adicionado ao banco de ideias.');
+            });
+
+            btnLoadExample.addEventListener('click', () => {
+                state.title = SAMPLE_TITLE;
+                state.sourceText = SAMPLE_TEXT;
+                speechTitleEl.value = SAMPLE_TITLE;
+                sourceTextEl.value = SAMPLE_TEXT;
+                const chunks = splitTextIntoBlocks(SAMPLE_TEXT, 'paragraphs');
+                state.leftBlocks = chunks.map(c => ({ id: generateId(), text: c }));
+                state.rightBlocks = [];
+                state.focusBlockId = null;
+                saveState();
+                render();
+                showToast('Exemplo carregado e separado em blocos!');
+            });
+
+            btnClearAll.addEventListener('click', () => {
+                confirmModal.classList.remove('hidden');
+                confirmModal.classList.add('flex');
+            });
+
+            btnCancelClear.addEventListener('click', () => {
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+            });
+
+            btnConfirmClear.addEventListener('click', () => {
+                state = { title: '', sourceText: '', leftBlocks: [], rightBlocks: [], focusBlockId: null };
+                speechTitleEl.value = '';
+                sourceTextEl.value = '';
+                saveState();
+                render();
+                confirmModal.classList.add('hidden');
+                confirmModal.classList.remove('flex');
+                showToast('Tudo foi limpo.');
+            });
+
+            btnPrint.addEventListener('click', () => {
+                if (state.rightBlocks.length === 0) {
+                    showToast('Arraste ao menos um bloco para a direita antes de imprimir.');
+                    return;
+                }
+                renderPrintView();
+                window.print();
+            });
+
+            // Configura zonas de soltura
+            setupDropZone(leftListEl, 'left');
+            setupDropZone(rightListEl, 'right');
+
+            // Inicialização
+            const hasSaved = loadState();
+            if (hasSaved) {
+                speechTitleEl.value = state.title;
+                sourceTextEl.value = state.sourceText;
+            } else {
+                // Carrega exemplo inicial para teste imediato
+                state.title = SAMPLE_TITLE;
+                state.sourceText = SAMPLE_TEXT;
+                speechTitleEl.value = SAMPLE_TITLE;
+                sourceTextEl.value = SAMPLE_TEXT;
+                state.leftBlocks = splitTextIntoBlocks(SAMPLE_TEXT, 'paragraphs').map(c => ({ id: generateId(), text: c }));
+            }
+            render();
+        })();
+    </script>
+</body>
+</html>
