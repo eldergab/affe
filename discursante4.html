@@ -1,0 +1,2608 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizador de Discurso e Roteiro</title>
+    <style>
+        /* =========================================================
+           Design System & Variáveis CSS
+           ========================================================= */
+        :root {
+            --bg-page: #f1f5f9;
+            --bg-card: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-muted: #e2e8f0;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --border-strong: #94a3b8;
+
+            --text-main: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --primary-soft: #eff6ff;
+            --primary-border: #bfdbfe;
+
+            --focus: #d97706;
+            --focus-soft: #fef3c7;
+            --focus-border: #fcd34d;
+            --focus-text: #92400e;
+
+            --danger: #dc2626;
+            --danger-soft: #fee2e2;
+            --success: #059669;
+            --success-soft: #d1fae5;
+
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 10px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           Cabeçalho Principal
+           ========================================================= */
+        .app-header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand-area {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1 1 300px;
+            min-width: 240px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .app-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        #speech-title {
+            flex: 1;
+            min-width: 200px;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            border: 1px solid transparent;
+            background: transparent;
+            border-radius: var(--radius-sm);
+            padding: 4px 8px;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        #speech-title:hover {
+            background: var(--bg-subtle);
+            border-color: var(--border-light);
+        }
+
+        #speech-title:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .save-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            color: var(--success);
+            font-weight: 500;
+            padding-left: 44px;
+        }
+
+        .save-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* =========================================================
+           Botões Padronizados
+           ========================================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 13px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-subtle);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: #fff;
+        }
+
+        .btn-dark {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #fff;
+        }
+
+        .btn-dark:hover:not(:disabled) {
+            background: #1e293b;
+            border-color: #1e293b;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #047857;
+            border-color: #047857;
+            color: #fff;
+        }
+
+        .btn-danger-outline {
+            color: var(--danger);
+            border-color: #fecaca;
+            background: #fff;
+        }
+
+        .btn-danger-outline:hover:not(:disabled) {
+            background: var(--danger-soft);
+            border-color: #fca5a5;
+            color: #b91c1c;
+        }
+
+        /* =========================================================
+           Container Principal & Seção de Entrada
+           ========================================================= */
+        .app-main {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 20px;
+        }
+
+        .input-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .step-title {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+        }
+
+        .step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .split-options {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .split-options label {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        /* =========================================================
+           Editor de Texto Rico (WYSIWYG)
+           ========================================================= */
+        .rich-editor-wrap {
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: #fff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .rich-editor-wrap:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        .rich-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 10px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .rt-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--text-secondary);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .rt-btn:hover {
+            background: var(--bg-muted);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+        }
+
+        .rt-btn:active {
+            background: var(--primary-soft);
+            border-color: var(--primary-border);
+            color: var(--primary);
+        }
+
+        .rt-sep {
+            width: 1px;
+            height: 20px;
+            background: var(--border);
+            margin: 0 4px;
+        }
+
+        .rich-editor {
+            min-height: 150px;
+            max-height: 360px;
+            overflow-y: auto;
+            padding: 14px 16px;
+            font-size: 0.95rem;
+            line-height: 1.65;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .rich-editor:empty::before {
+            content: attr(data-placeholder);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Estilos tipográficos compartilhados (Editor, Cards, Impressão) */
+        .rich-editor h2, .card-text h2, .print-block-content h2 {
+            font-size: 1.25em;
+            font-weight: 800;
+            margin: 0.45em 0 0.25em;
+            line-height: 1.3;
+        }
+
+        .rich-editor h3, .card-text h3, .print-block-content h3 {
+            font-size: 1.1em;
+            font-weight: 700;
+            margin: 0.4em 0 0.2em;
+            line-height: 1.35;
+        }
+
+        .rich-editor p, .card-text p, .print-block-content p {
+            margin: 0 0 0.45em;
+        }
+
+        .rich-editor p:last-child, .card-text p:last-child, .print-block-content p:last-child {
+            margin-bottom: 0;
+        }
+
+        .rich-editor ul, .card-text ul, .print-block-content ul {
+            margin: 0.35em 0;
+            padding-left: 1.45em;
+            list-style-type: disc;
+        }
+
+        .rich-editor ol, .card-text ol, .print-block-content ol {
+            margin: 0.35em 0;
+            padding-left: 1.45em;
+            list-style-type: decimal;
+        }
+
+        .rich-editor li, .card-text li, .print-block-content li {
+            margin-bottom: 0.2em;
+        }
+
+        .rich-editor blockquote, .card-text blockquote, .print-block-content blockquote {
+            margin: 0.45em 0;
+            padding: 6px 12px;
+            border-left: 3.5px solid var(--primary);
+            background: var(--primary-soft);
+            color: var(--text-secondary);
+            border-radius: 0 6px 6px 0;
+            font-style: italic;
+        }
+
+        .input-bottom {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .input-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pace-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        #wpm-input {
+            width: 64px;
+            padding: 4px 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .pace-controls-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #target-minutes-input {
+            width: 60px;
+            padding: 4px 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-align: center;
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .tp-timer-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            font-size: 0.9rem;
+        }
+
+        .tp-timer-pill.is-warning {
+            background: rgba(217, 119, 6, 0.25);
+            border-color: #f59e0b;
+            color: #fde68a;
+        }
+
+        .tp-timer-pill.is-danger {
+            background: rgba(220, 38, 38, 0.28);
+            border-color: #ef4444;
+            color: #fecaca;
+            animation: tpPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes tpPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.65; }
+        }
+
+        /* =========================================================
+           Workspace em Duas Colunas
+           ========================================================= */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            .workspace-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .column-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            min-height: 460px;
+            overflow: hidden;
+        }
+
+        .column-header {
+            padding: 14px 18px;
+            background: var(--bg-subtle);
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .column-title {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-main);
+        }
+
+        .count-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 800;
+            background: var(--bg-muted);
+            color: var(--text-secondary);
+        }
+
+        .right-metrics {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .metric-chip {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .focus-banner {
+            margin: 12px 14px 0;
+            padding: 10px 14px;
+            background: var(--focus-soft);
+            border: 1px solid var(--focus-border);
+            border-left: 4px solid var(--focus);
+            border-radius: var(--radius-sm);
+            color: var(--focus-text);
+            font-size: 0.85rem;
+        }
+
+        .focus-banner-label {
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 2px;
+        }
+
+        .focus-banner-text {
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .dropzone {
+            flex: 1;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-height: 360px;
+            transition: background-color 0.15s ease;
+        }
+
+        /* =========================================================
+           Painel Expansível de Novo Bloco Formatado
+           ========================================================= */
+        .manual-add-details {
+            border-bottom: 1px solid var(--border-light);
+            background: #fff;
+        }
+
+        .manual-add-summary {
+            list-style: none;
+            cursor: pointer;
+            padding: 11px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-subtle);
+            transition: background-color 0.15s ease;
+            user-select: none;
+        }
+
+        .manual-add-summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .manual-add-summary:hover {
+            background: var(--primary-soft);
+        }
+
+        .manual-add-body {
+            padding: 12px 14px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .manual-rich-editor {
+            min-height: 92px;
+            max-height: 220px;
+        }
+
+        .manual-add-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .manual-dest-select {
+            padding: 6px 10px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--text-secondary);
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            outline: none;
+        }
+
+        .manual-dest-select:focus {
+            border-color: var(--primary);
+        }
+
+        /* Barra de formatação inline nos cards */
+        .card-inline-toolbar {
+            display: none;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 3px;
+            padding: 5px 6px;
+            margin-bottom: 6px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+        }
+
+        .block-card.is-editing .card-inline-toolbar {
+            display: flex;
+        }
+
+        .card-inline-toolbar .rt-btn {
+            min-width: 26px;
+            height: 26px;
+            padding: 0 6px;
+            font-size: 0.75rem;
+        }
+
+        .dropzone.drag-over {
+            background: var(--primary-soft);
+            outline: 2px dashed var(--primary);
+            outline-offset: -8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding: 40px 20px;
+            border: 2px dashed var(--border-light);
+            border-radius: var(--radius-md);
+            margin: auto 0;
+        }
+
+        /* =========================================================
+           Cards de Bloco
+           ========================================================= */
+        .block-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            cursor: grab;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+        }
+
+        .block-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: var(--shadow-md);
+        }
+
+        .block-card.dragging {
+            opacity: 0.45;
+            cursor: grabbing;
+        }
+
+        .block-card.is-focus {
+            background: #fffbeb;
+            border-color: var(--focus);
+            border-left: 4px solid var(--focus);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .card-badges {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .priority-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .focus-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            background: var(--focus-soft);
+            color: var(--focus-text);
+            border: 1px solid var(--focus-border);
+        }
+
+        .card-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .card-text {
+            font-size: 0.91rem;
+            color: var(--text-main);
+            line-height: 1.55;
+            word-break: break-word;
+            outline: none;
+            border-radius: 6px;
+            padding: 4px 6px;
+            margin: -4px -6px;
+            cursor: text;
+        }
+
+        .card-text:focus {
+            background: var(--bg-subtle);
+            box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+        }
+
+        .card-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding-top: 6px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .ctrl-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 28px;
+            padding: 0 8px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            font-family: inherit;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .icon-btn:hover:not(:disabled) {
+            background: var(--bg-muted);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+        }
+
+        .icon-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .icon-btn.active-star {
+            background: var(--focus-soft);
+            border-color: var(--focus);
+            color: var(--focus-text);
+        }
+
+        .icon-btn.move-right-btn {
+            background: var(--primary-soft);
+            border-color: var(--primary-border);
+            color: var(--primary);
+        }
+
+        .icon-btn.move-right-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .icon-btn.delete-btn:hover {
+            background: var(--danger-soft);
+            border-color: #fca5a5;
+            color: var(--danger);
+        }
+
+        /* =========================================================
+           Modo Teleprompter (Tela Cheia)
+           ========================================================= */
+        .tp-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: #020617;
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100dvh;
+            max-height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        .tp-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 12px;
+            padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+            background: rgba(15, 23, 42, 0.94);
+            border-bottom: 1px solid #1e293b;
+            flex-shrink: 0;
+        }
+
+        .tp-title {
+            font-size: clamp(0.92rem, 2.5vw, 1rem);
+            font-weight: 700;
+            color: #e2e8f0;
+            min-width: 0;
+            flex: 1 1 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tp-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.84rem;
+            color: #94a3b8;
+            flex-shrink: 0;
+        }
+
+        .tp-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tp-btn {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 8px 12px;
+            min-height: 40px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            touch-action: manipulation;
+        }
+
+        .tp-btn:hover:not(:disabled) {
+            background: #334155;
+        }
+
+        .tp-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .tp-btn-exit {
+            background: #991b1b;
+            border-color: #b91c1c;
+        }
+
+        .tp-btn-exit:hover {
+            background: #b91c1c;
+        }
+
+        .tp-stage {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 18px 16px 24px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+        }
+
+        .tp-card {
+            max-width: 980px;
+            width: 100%;
+            margin: auto 0;
+            text-align: left;
+            padding: clamp(18px, 4vw, 36px);
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 2px solid transparent;
+        }
+
+        .tp-card.tp-is-focus {
+            background: rgba(217, 119, 6, 0.14);
+            border-color: #f59e0b;
+        }
+
+        .tp-focus-badge {
+            display: inline-block;
+            margin-bottom: 14px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: #f59e0b;
+            color: #0f172a;
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .tp-text {
+            margin: 0;
+            font-size: clamp(20px, var(--tp-font-scale, 1) * 26px, 64px);
+            line-height: 1.52;
+            font-weight: 500;
+            color: #f8fafc;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            transition: font-size 0.12s ease;
+        }
+
+        .tp-text h2, .tp-text h3 {
+            margin: 0 0 0.35em;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .tp-text ul, .tp-text ol {
+            display: block;
+            text-align: left;
+            margin: 0.35em 0;
+            padding-left: 1.35em;
+        }
+
+        .tp-text li {
+            margin-bottom: 0.28em;
+        }
+
+        .tp-text blockquote {
+            border-left: 4px solid #fcd34d;
+            padding: 0.3em 0.7em;
+            margin: 0.45em 0;
+            color: #fde68a;
+            font-style: italic;
+            text-align: left;
+            display: block;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .tp-card.tp-is-focus .tp-text {
+            color: #fef3c7;
+        }
+
+        .tp-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px 12px;
+            padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+            background: rgba(15, 23, 42, 0.94);
+            border-top: 1px solid #1e293b;
+            flex-shrink: 0;
+        }
+
+        .tp-hint {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 640px) {
+            .tp-header {
+                padding: max(10px, env(safe-area-inset-top)) 12px 10px;
+                gap: 8px;
+            }
+
+            .tp-title {
+                flex-basis: 100%;
+                font-size: 0.92rem;
+            }
+
+            .tp-info {
+                font-size: 0.78rem;
+                gap: 8px;
+            }
+
+            .tp-controls .tp-btn {
+                padding: 7px 10px;
+                min-height: 38px;
+                font-size: 0.82rem;
+            }
+
+            .tp-stage {
+                padding: 12px 12px 18px;
+            }
+
+            .tp-card {
+                padding: 16px 14px;
+                border-radius: 12px;
+            }
+
+            .tp-text {
+                font-size: clamp(18px, var(--tp-font-scale, 1) * 5.4vw, 44px);
+                line-height: 1.5;
+            }
+
+            .tp-footer {
+                padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+            }
+
+            .tp-hint {
+                width: 100%;
+                text-align: center;
+                order: 2;
+                font-size: 0.74rem;
+            }
+
+            .tp-footer .tp-controls {
+                width: 100%;
+                order: 1;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .tp-footer .tp-btn {
+                width: 100%;
+                min-height: 46px;
+                font-size: 0.95rem;
+            }
+        }
+
+        /* =========================================================
+           Modal de Confirmação & Toast
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            background: rgba(15, 23, 42, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            max-width: 420px;
+            width: 100%;
+            padding: 22px;
+        }
+
+        .modal-title {
+            margin: 0 0 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .modal-desc {
+            margin: 0 0 18px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 120;
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-4px);
+        }
+
+        /* =========================================================
+           Folha de Impressão Limpa (@media print)
+           ========================================================= */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            @page {
+                margin: 18mm 16mm;
+            }
+
+            body {
+                background: #fff !important;
+                color: #000 !important;
+            }
+
+            .app-header,
+            .app-main,
+            .tp-overlay,
+            .modal-backdrop,
+            .toast {
+                display: none !important;
+            }
+
+            #print-area {
+                display: block !important;
+                font-family: Georgia, "Times New Roman", serif;
+                color: #000;
+            }
+
+            .print-header {
+                border-bottom: 2px solid #000;
+                padding-bottom: 10px;
+                margin-bottom: 18px;
+            }
+
+            .print-title {
+                margin: 0 0 6px;
+                font-size: 20pt;
+                font-weight: 700;
+            }
+
+            .print-meta {
+                font-size: 10pt;
+                color: #334155;
+            }
+
+            .print-focus-box {
+                border: 2px solid #b45309;
+                background: #fffbeb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 12px 14px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                break-inside: avoid;
+            }
+
+            .print-focus-label {
+                font-size: 9pt;
+                font-weight: 700;
+                text-transform: uppercase;
+                color: #92400e;
+                margin-bottom: 4px;
+                font-family: Arial, sans-serif;
+            }
+
+            .print-block {
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                padding: 12px 14px;
+                margin-bottom: 12px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .print-block-head {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                font-family: Arial, sans-serif;
+                font-size: 9.5pt;
+                color: #0f172a;
+                margin-bottom: 6px;
+                border-bottom: 1px solid #e2e8f0;
+                padding-bottom: 4px;
+            }
+
+            .print-block-focus {
+                color: #92400e;
+                font-weight: 700;
+            }
+
+            .print-block-content {
+                font-size: 11.5pt;
+                line-height: 1.55;
+                color: #000;
+            }
+
+            .print-block-content blockquote {
+                border-left: 3px solid #64748b !important;
+                background: #f8fafc !important;
+                color: #1e293b !important;
+                padding: 4px 10px;
+                margin: 6px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- =========================================================
+         Cabeçalho Fixo
+         ========================================================= -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand-area">
+                <div class="title-row">
+                    <span class="app-badge" aria-hidden="true">OD</span>
+                    <input
+                        id="speech-title"
+                        type="text"
+                        placeholder="Título do Discurso ou Roteiro..."
+                        aria-label="Título do Discurso ou Roteiro"
+                    >
+                </div>
+                <div class="save-status" aria-live="polite">
+                    <span class="save-dot"></span>
+                    <span id="save-indicator-text">Salvo automaticamente agora</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button id="btn-undo" type="button" class="btn" title="Desfazer última alteração (Ctrl+Z)" disabled>
+                    ↩ Desfazer
+                </button>
+                <button id="btn-export" type="button" class="btn" title="Baixar backup em arquivo JSON">
+                    ⬇ Exportar JSON
+                </button>
+                <button id="btn-import" type="button" class="btn" title="Restaurar backup de um arquivo JSON">
+                    ⬆ Importar JSON
+                </button>
+                <input id="import-file-input" type="file" accept=".json,application/json" class="hidden">
+                <button id="btn-clear" type="button" class="btn btn-danger-outline" title="Limpar tudo e iniciar novo roteiro">
+                    Limpar / Novo Roteiro
+                </button>
+                <button id="btn-teleprompter" type="button" class="btn btn-dark" title="Abrir modo Teleprompter em tela cheia">
+                    Modo Teleprompter
+                </button>
+                <button id="btn-whatsapp" type="button" class="btn btn-success" title="Copiar roteiro formatado para WhatsApp">
+                    Copiar p/ WhatsApp
+                </button>
+                <button id="btn-print" type="button" class="btn btn-primary" title="Imprimir roteiro organizado">
+                    Imprimir Roteiro
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================
+         Área Principal
+         ========================================================= -->
+    <main class="app-main">
+        <!-- Seção 1: Entrada com Editor Rico -->
+        <section class="panel" aria-label="Entrada do discurso">
+            <div class="input-top">
+                <h2 class="step-title">
+                    <span class="step-num">1</span>
+                    Cole seu texto, discurso ou tema abaixo
+                </h2>
+                <div class="split-options">
+                    <span><strong>Separar por:</strong></span>
+                    <label>
+                        <input type="radio" name="split-mode" value="paragraphs" checked>
+                        Parágrafos / Blocos
+                    </label>
+                    <label>
+                        <input type="radio" name="split-mode" value="sentences">
+                        Frases
+                    </label>
+                </div>
+            </div>
+
+            <!-- Editor de Texto Rico (WYSIWYG) -->
+            <div class="rich-editor-wrap">
+                <div class="rich-toolbar" role="toolbar" aria-label="Barra de formatação de texto">
+                    <button type="button" class="rt-btn" data-cmd="bold" title="Negrito (Ctrl+B)"><strong>B</strong></button>
+                    <button type="button" class="rt-btn" data-cmd="italic" title="Itálico (Ctrl+I)"><em>I</em></button>
+                    <button type="button" class="rt-btn" data-cmd="underline" title="Sublinhado (Ctrl+U)"><u>U</u></button>
+                    <span class="rt-sep" aria-hidden="true"></span>
+                    <button type="button" class="rt-btn" data-cmd="formatBlock" data-value="P" title="Parágrafo Normal">Normal</button>
+                    <button type="button" class="rt-btn" data-cmd="formatBlock" data-value="H2" title="Título H2">H2</button>
+                    <button type="button" class="rt-btn" data-cmd="formatBlock" data-value="H3" title="Subtítulo H3">H3</button>
+                    <span class="rt-sep" aria-hidden="true"></span>
+                    <button type="button" class="rt-btn" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+                    <button type="button" class="rt-btn" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+                    <button type="button" class="rt-btn" data-cmd="formatBlock" data-value="BLOCKQUOTE" title="Citação">“ Citação</button>
+                    <span class="rt-sep" aria-hidden="true"></span>
+                    <button type="button" class="rt-btn" data-cmd="justifyLeft" title="Alinhar à esquerda">Esq</button>
+                    <button type="button" class="rt-btn" data-cmd="justifyCenter" title="Centralizar">Centro</button>
+                    <button type="button" class="rt-btn" data-cmd="justifyFull" title="Justificar">Justif</button>
+                    <span class="rt-sep" aria-hidden="true"></span>
+                    <button type="button" class="rt-btn" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+                </div>
+                <div
+                    id="source-text"
+                    class="rich-editor"
+                    contenteditable="true"
+                    spellcheck="true"
+                    data-placeholder="Cole ou escreva aqui o seu discurso, anotações ou texto completo..."
+                ></div>
+            </div>
+
+            <div class="input-bottom">
+                <div class="input-actions">
+                    <button id="btn-split" type="button" class="btn btn-primary">
+                        ✂ Separar em Blocos
+                    </button>
+                    <button id="btn-load-example" type="button" class="btn">
+                        Carregar Exemplo
+                    </button>
+                </div>
+
+                <div class="pace-controls-wrap">
+                    <label class="pace-control" for="target-minutes-input" title="Tempo máximo concedido para o discurso">
+                        <span>Tempo limite:</span>
+                        <input id="target-minutes-input" type="number" min="1" max="180" step="1" value="10">
+                        <span>min</span>
+                    </label>
+                    <label class="pace-control" for="wpm-input">
+                        <span>Ritmo de fala:</span>
+                        <input id="wpm-input" type="number" min="60" max="300" step="5" value="130">
+                        <span>pal/min</span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção 2: Workspace em Duas Colunas -->
+        <section class="workspace-grid" aria-label="Organização dos blocos">
+            <!-- Coluna Esquerda: Blocos Disponíveis -->
+            <div class="column-panel column-left">
+                <div class="column-header">
+                    <h2 class="column-title">
+                        <span class="step-num">2</span>
+                        Blocos Disponíveis
+                        <span id="left-count" class="count-badge">0</span>
+                    </h2>
+                </div>
+                <details id="manual-add-details" class="manual-add-details">
+                    <summary class="manual-add-summary">
+                        <span>＋ Adicionar novo bloco manualmente</span>
+                        <span style="font-size:0.76rem; color:var(--text-muted); font-weight:500;">Clique para abrir editor</span>
+                    </summary>
+                    <form id="manual-form" class="manual-add-body">
+                        <div class="rich-editor-wrap">
+                            <div class="rich-toolbar" role="toolbar" aria-label="Formatação do novo bloco">
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="bold" title="Negrito"><strong>B</strong></button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="italic" title="Itálico"><em>I</em></button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="underline" title="Sublinhado"><u>U</u></button>
+                                <span class="rt-sep" aria-hidden="true"></span>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="formatBlock" data-value="P" title="Parágrafo Normal">Normal</button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="formatBlock" data-value="H2" title="Título H2">H2</button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="formatBlock" data-value="H3" title="Subtítulo H3">H3</button>
+                                <span class="rt-sep" aria-hidden="true"></span>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="insertUnorderedList" title="Lista com marcadores">• Lista</button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="insertOrderedList" title="Lista numerada">1. Lista</button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="formatBlock" data-value="BLOCKQUOTE" title="Citação">“ Citação</button>
+                                <span class="rt-sep" aria-hidden="true"></span>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="justifyLeft" title="Alinhar à esquerda">Esq</button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="justifyCenter" title="Centralizar">Centro</button>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="justifyFull" title="Justificar">Justif</button>
+                                <span class="rt-sep" aria-hidden="true"></span>
+                                <button type="button" class="rt-btn manual-rt-btn" data-cmd="removeFormat" title="Limpar formatação">Limpar</button>
+                            </div>
+                            <div
+                                id="manual-rich-editor"
+                                class="rich-editor manual-rich-editor"
+                                contenteditable="true"
+                                spellcheck="true"
+                                data-placeholder="Escreva e formate o novo bloco aqui..."
+                            ></div>
+                        </div>
+                        <div class="manual-add-footer">
+                            <select id="manual-dest-select" class="manual-dest-select" aria-label="Destino do novo bloco">
+                                <option value="left">Blocos Disponíveis (Esquerda)</option>
+                                <option value="right">Roteiro Organizado (Direita)</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary" style="padding:7px 14px;">+ Adicionar Bloco</button>
+                        </div>
+                    </form>
+                </details>
+                <div id="left-dropzone" class="dropzone" data-col="left"></div>
+            </div>
+
+            <!-- Coluna Direita: Roteiro de Fala / Prioridade -->
+            <div class="column-panel column-right">
+                <div class="column-header">
+                    <h2 class="column-title">
+                        <span class="step-num" style="background:#059669; color:#fff; border-color:#059669;">3</span>
+                        Roteiro Organizado
+                        <span id="right-count" class="count-badge">0</span>
+                    </h2>
+                    <div class="right-metrics">
+                        <span class="metric-chip"><strong id="total-words">0</strong> palavras</span>
+                        <span class="metric-chip">⏱ <strong id="total-time">0s</strong></span>
+                    </div>
+                </div>
+
+                <div id="focus-banner" class="focus-banner hidden">
+                    <div class="focus-banner-label">★ Foco Principal Selecionado</div>
+                    <div id="focus-banner-text" class="focus-banner-text"></div>
+                </div>
+
+                <div id="right-dropzone" class="dropzone" data-col="right"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================
+         Área Exclusiva para Impressão Limpa
+         ========================================================= -->
+    <section id="print-area" aria-hidden="true">
+        <div class="print-header">
+            <h1 id="print-title" class="print-title">Roteiro de Discurso</h1>
+            <div id="print-meta" class="print-meta"></div>
+        </div>
+
+        <div id="print-focus-box" class="print-focus-box hidden">
+            <div class="print-focus-label">★ Foco Principal (Assunto Central)</div>
+            <div id="print-focus-text" class="print-block-content" style="margin:0; font-weight:600;"></div>
+        </div>
+
+        <div id="print-ordered-list"></div>
+    </section>
+
+    <!-- =========================================================
+         Overlay do Modo Teleprompter
+         ========================================================= -->
+    <div id="tp-overlay" class="tp-overlay hidden" role="dialog" aria-modal="true" aria-label="Modo Teleprompter">
+        <div class="tp-header">
+            <div id="tp-title" class="tp-title">Roteiro de Discurso</div>
+            <div class="tp-info">
+                <span id="tp-progress">Bloco 1 de 1</span>
+                <span id="tp-block-time">⏱ 0s</span>
+                <span id="tp-countdown" class="tp-timer-pill" title="Tempo restante do discurso">⏳ 10:00</span>
+            </div>
+            <div class="tp-controls">
+                <button id="tp-timer-toggle" type="button" class="tp-btn" title="Iniciar ou pausar cronômetro">▶ Iniciar</button>
+                <button id="tp-timer-reset" type="button" class="tp-btn" title="Reiniciar cronômetro">↺</button>
+                <button id="tp-font-dec" type="button" class="tp-btn" title="Diminuir fonte">A-</button>
+                <button id="tp-font-inc" type="button" class="tp-btn" title="Aumentar fonte">A+</button>
+                <button id="tp-exit" type="button" class="tp-btn tp-btn-exit" title="Sair do Teleprompter (Esc)">Sair (Esc)</button>
+            </div>
+        </div>
+
+        <div class="tp-stage">
+            <div id="tp-card" class="tp-card">
+                <div id="tp-focus-badge" class="tp-focus-badge hidden">★ Foco Principal</div>
+                <div id="tp-text" class="tp-text"></div>
+            </div>
+        </div>
+
+        <div class="tp-footer">
+            <div class="tp-hint">Toque: deslize ←/→ • Teclado: ←/→, Espaço • Esc Sair</div>
+            <div class="tp-controls">
+                <button id="tp-prev" type="button" class="tp-btn">← Anterior</button>
+                <button id="tp-next" type="button" class="tp-btn">Próximo →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         Modal de Confirmação (sem alert/confirm nativos)
+         ========================================================= -->
+    <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <h3 class="modal-title">Limpar e iniciar novo roteiro?</h3>
+            <p class="modal-desc">
+                Todos os blocos, a ordem de prioridade e o foco principal atuais serão apagados do navegador. Deseja continuar?
+            </p>
+            <div class="modal-actions">
+                <button id="modal-cancel" type="button" class="btn">Cancelar</button>
+                <button id="modal-confirm" type="button" class="btn btn-danger-outline" style="background:#dc2626; color:#fff; border-color:#dc2626;">
+                    Sim, limpar tudo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de Notificação -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const STORAGE_KEY = 'organizador_discurso_roteiro_v2';
+            const MAX_UNDO = 40;
+
+            // Exemplo inicial formatado
+            const SAMPLE_TITLE = 'Comunicação Eficaz e Liderança';
+            const SAMPLE_TEXT = `<p>Bom dia a todos! Hoje quero compartilhar uma reflexão sobre como a <strong>comunicação clara</strong> transforma equipes e gera resultados reais.</p>
+<p>Muitas vezes acreditamos que falar bem significa usar palavras difíceis, mas a verdadeira liderança está na capacidade de <em>simplificar ideias complexas</em> para que todos compreendam a mesma direção.</p>
+<ul><li><strong>Alinhamento semanal objetivo:</strong> reduz retrabalho em até 40%.</li><li><strong>Escuta ativa:</strong> aumenta a confiança entre os colegas.</li><li><strong>Feedback claro:</strong> acelera o desenvolvimento da equipe.</li></ul>
+<blockquote>O ponto central da nossa jornada é: ouvir ativamente antes de responder. Quando entendemos a real necessidade do outro, nossa fala ganha propósito e empatia.</blockquote>
+<p>Para encerrar, convido cada um de vocês a escolher uma conversa importante esta semana e praticar a escuta atenta e a objetividade. <strong>Obrigado!</strong></p>`;
+
+            // Estado central da aplicação
+            let state = {
+                title: '',
+                sourceText: '',
+                wpm: 130,
+                targetMinutes: 10,
+                leftBlocks: [],
+                rightBlocks: [],
+                focusBlockId: null,
+                updatedAt: null
+            };
+
+            let undoStack = [];
+            let dragPayload = null;
+            let tpIndex = 0;
+            let tpFontSize = 38;
+            let tpFontScale = 1;
+            let tpTouchStartX = 0;
+            let tpTouchStartY = 0;
+            let tpRemainingSeconds = 600;
+            let tpTimerInterval = null;
+            let tpTimerRunning = false;
+            let toastTimer = null;
+
+            // Referências DOM
+            const speechTitleEl = document.getElementById('speech-title');
+            const saveIndicatorTextEl = document.getElementById('save-indicator-text');
+            const sourceTextEl = document.getElementById('source-text');
+            const wpmInputEl = document.getElementById('wpm-input');
+            const targetMinutesInputEl = document.getElementById('target-minutes-input');
+            const focusBannerEl = document.getElementById('focus-banner');
+            const focusBannerTextEl = document.getElementById('focus-banner-text');
+
+            const leftDropzoneEl = document.getElementById('left-dropzone');
+            const rightDropzoneEl = document.getElementById('right-dropzone');
+
+            const btnUndo = document.getElementById('btn-undo');
+            const btnExport = document.getElementById('btn-export');
+            const btnImport = document.getElementById('btn-import');
+            const importFileInput = document.getElementById('import-file-input');
+            const btnClear = document.getElementById('btn-clear');
+            const btnTeleprompter = document.getElementById('btn-teleprompter');
+            const btnWhatsapp = document.getElementById('btn-whatsapp');
+            const btnPrint = document.getElementById('btn-print');
+            const btnSplit = document.getElementById('btn-split');
+            const btnLoadExample = document.getElementById('btn-load-example');
+            const rightDropzone = document.getElementById('right-dropzone');
+            const manualFormEl = document.getElementById('manual-form');
+            const manualRichEditorEl = document.getElementById('manual-rich-editor');
+            const manualDestSelectEl = document.getElementById('manual-dest-select');
+            const confirmModalEl = document.getElementById('confirm-modal');
+            const modalCancelEl = document.getElementById('modal-cancel');
+            const modalConfirmEl = document.getElementById('modal-confirm');
+            const tpOverlayEl = document.getElementById('tp-overlay');
+            const tpTitleEl = document.getElementById('tp-title');
+            const tpProgressEl = document.getElementById('tp-progress');
+            const tpBlockTimeEl = document.getElementById('tp-block-time');
+            const tpCountdownEl = document.getElementById('tp-countdown');
+            const tpTimerToggleEl = document.getElementById('tp-timer-toggle');
+            const tpTimerResetEl = document.getElementById('tp-timer-reset');
+            const tpCardEl = document.getElementById('tp-card');
+            const tpFocusBadgeEl = document.getElementById('tp-focus-badge');
+            const tpTextEl = document.getElementById('tp-text');
+            const tpPrevEl = document.getElementById('tp-prev');
+            const tpNextEl = document.getElementById('tp-next');
+            const tpExitEl = document.getElementById('tp-exit');
+            const tpFontDecEl = document.getElementById('tp-font-dec');
+            const tpFontIncEl = document.getElementById('tp-font-inc');
+            const toastEl = document.getElementById('toast');
+
+            // =========================================================
+            // Utilitários Gerais e Sanitização
+            // =========================================================
+            function generateId() {
+                return 'blk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function stripHtml(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html || '';
+                return (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+            }
+
+            function ensureRichHtml(raw) {
+                const str = (raw || '').trim();
+                if (!str) return '';
+                if (/<[a-z][\s\S]*>/i.test(str)) return str;
+                return str
+                    .split(/\n+/)
+                    .map(p => p.trim())
+                    .filter(Boolean)
+                    .map(p => `<p>${escapeHtml(p)}</p>`)
+                    .join('');
+            }
+
+            function sanitizeHtml(html) {
+                const tmp = document.createElement('div');
+                tmp.innerHTML = html || '';
+                tmp.querySelectorAll('script, style, iframe, object, embed').forEach(el => el.remove());
+                tmp.querySelectorAll('*').forEach(el => {
+                    Array.from(el.attributes).forEach(attr => {
+                        const name = attr.name.toLowerCase();
+                        if (name.startsWith('on') || (name === 'href' && /^\s*javascript:/i.test(attr.value))) {
+                            el.removeAttribute(attr.name);
+                        }
+                    });
+                });
+                return tmp.innerHTML;
+            }
+
+            function countWords(htmlOrText) {
+                const cleaned = stripHtml(htmlOrText);
+                if (!cleaned) return 0;
+                return cleaned.split(/\s+/).filter(Boolean).length;
+            }
+
+            function formatTimeFromWords(words, wpm) {
+                const pace = Math.max(60, Math.min(300, Number(wpm) || 130));
+                const totalSeconds = Math.round((words / pace) * 60);
+                if (totalSeconds < 60) return `${totalSeconds}s`;
+                const mins = Math.floor(totalSeconds / 60);
+                const secs = totalSeconds % 60;
+                return secs > 0 ? `${mins}m ${secs}s` : `${mins}m`;
+            }
+
+            function formatHMS(isoStr) {
+                const d = isoStr ? new Date(isoStr) : new Date();
+                return d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+
+            function showToast(msg) {
+                toastEl.textContent = msg;
+                toastEl.classList.add('show');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('show');
+                }, 2600);
+            }
+
+            // =========================================================
+            // Persistência em localStorage & Undo Stack
+            // =========================================================
+            function saveState(updateTimestamp = true) {
+                try {
+                    if (updateTimestamp) {
+                        state.updatedAt = new Date().toISOString();
+                    }
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    saveIndicatorTextEl.textContent = `Salvo automaticamente às ${formatHMS(state.updatedAt)}`;
+                } catch (err) {
+                    saveIndicatorTextEl.textContent = 'Aviso: armazenamento local indisponível';
+                }
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return false;
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') return false;
+                    state = {
+                        title: String(parsed.title || ''),
+                        sourceText: String(parsed.sourceText || ''),
+                        wpm: Number(parsed.wpm) || 130,
+                        targetMinutes: Math.max(1, Math.min(180, Number(parsed.targetMinutes) || 10)),
+                        leftBlocks: Array.isArray(parsed.leftBlocks) ? parsed.leftBlocks : [],
+                        rightBlocks: Array.isArray(parsed.rightBlocks) ? parsed.rightBlocks : [],
+                        focusBlockId: parsed.focusBlockId || null,
+                        updatedAt: parsed.updatedAt || new Date().toISOString()
+                    };
+                    return true;
+                } catch (err) {
+                    return false;
+                }
+            }
+
+            function pushUndoSnapshot() {
+                const snap = JSON.stringify({
+                    title: state.title,
+                    sourceText: state.sourceText,
+                    wpm: state.wpm,
+                    targetMinutes: state.targetMinutes,
+                    leftBlocks: state.leftBlocks,
+                    rightBlocks: state.rightBlocks,
+                    focusBlockId: state.focusBlockId
+                });
+                undoStack.push(snap);
+                if (undoStack.length > MAX_UNDO) {
+                    undoStack.shift();
+                }
+                btnUndo.disabled = undoStack.length === 0;
+            }
+
+            function performUndo() {
+                if (undoStack.length === 0) return;
+                const snap = JSON.parse(undoStack.pop());
+                state.title = snap.title;
+                state.sourceText = snap.sourceText;
+                state.wpm = snap.wpm;
+                state.targetMinutes = snap.targetMinutes || 10;
+                state.leftBlocks = snap.leftBlocks;
+                state.rightBlocks = snap.rightBlocks;
+                state.focusBlockId = snap.focusBlockId;
+                btnUndo.disabled = undoStack.length === 0;
+                syncInputsFromState();
+                saveState();
+                render();
+                showToast('Alteração desfeita.');
+            }
+
+            function syncInputsFromState() {
+                speechTitleEl.value = state.title || '';
+                sourceTextEl.innerHTML = sanitizeHtml(ensureRichHtml(state.sourceText || ''));
+                wpmInputEl.value = state.wpm || 130;
+                targetMinutesInputEl.value = state.targetMinutes || 10;
+            }
+
+            function syncInputsFromState() {
+                speechTitleEl.value = state.title || '';
+                sourceTextEl.innerHTML = sanitizeHtml(ensureRichHtml(state.sourceText || ''));
+                wpmInputEl.value = state.wpm || 130;
+            }
+
+            // =========================================================
+            // Separação Inteligente de HTML em Blocos
+            // =========================================================
+            function splitHtmlIntoBlocks(rawHtml, mode) {
+                const safeHtml = sanitizeHtml(ensureRichHtml(rawHtml));
+                if (!stripHtml(safeHtml)) return [];
+
+                if (mode === 'sentences') {
+                    const plain = stripHtml(safeHtml);
+                    return plain
+                        .split(/(?<=[.!?])\s+/)
+                        .map(s => s.trim())
+                        .filter(Boolean)
+                        .map(s => `<p>${escapeHtml(s)}</p>`);
+                }
+
+                // Quebra trechos que usam <br><br> ou <br> simples dentro de um mesmo bloco
+                const splitByBr = (html, wrapperTag = 'p') => {
+                    const parts = String(html || '').split(/(?:<br\s*\/?>\s*){2,}/i);
+                    const out = [];
+                    parts.forEach(part => {
+                        const sub = part.trim();
+                        if (!sub || !stripHtml(sub)) return;
+                        if (/^(<p|<h[1-6]|<ul|<ol|<blockquote|<div)/i.test(sub)) {
+                            out.push(sub);
+                        } else {
+                            out.push(`<${wrapperTag}>${sub}</${wrapperTag}>`);
+                        }
+                    });
+                    return out;
+                };
+
+                const container = document.createElement('div');
+                container.innerHTML = safeHtml;
+                const blockTags = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'UL', 'OL', 'BLOCKQUOTE', 'DIV']);
+                const results = [];
+
+                const walk = (parent) => {
+                    Array.from(parent.childNodes).forEach(node => {
+                        if (node.nodeType === Node.TEXT_NODE) {
+                            node.textContent
+                                .split(/\n{2,}|\n/)
+                                .map(t => t.trim())
+                                .filter(Boolean)
+                                .forEach(t => results.push(`<p>${escapeHtml(t)}</p>`));
+                            return;
+                        }
+                        if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+                        const tag = node.tagName.toUpperCase();
+
+                        if (tag === 'BR') return;
+
+                        if (tag === 'DIV') {
+                            const hasNestedBlock = Array.from(node.children).some(ch => blockTags.has(ch.tagName.toUpperCase()));
+                            if (hasNestedBlock) {
+                                walk(node);
+                            } else if (stripHtml(node.innerHTML)) {
+                                results.push(...splitByBr(node.innerHTML, 'p'));
+                            }
+                            return;
+                        }
+
+                        if (tag === 'P') {
+                            if (stripHtml(node.innerHTML)) {
+                                results.push(...splitByBr(node.innerHTML, 'p'));
+                            }
+                            return;
+                        }
+
+                        if (tag === 'UL' || tag === 'OL' || tag === 'BLOCKQUOTE' || /^H[1-4]$/.test(tag)) {
+                            if (stripHtml(node.outerHTML)) {
+                                results.push(node.outerHTML);
+                            }
+                            return;
+                        }
+
+                        if (stripHtml(node.outerHTML)) {
+                            results.push(`<p>${node.outerHTML.trim()}</p>`);
+                        }
+                    });
+                };
+
+                walk(container);
+                return results.length > 0 ? results : [safeHtml];
+            }
+
+            function handleSplit() {
+                const html = sourceTextEl.innerHTML;
+                if (!stripHtml(html)) {
+                    showToast('Cole ou escreva algum texto antes de separar em blocos.');
+                    sourceTextEl.focus();
+                    return;
+                }
+                const mode = document.querySelector('input[name="split-mode"]:checked').value;
+                const chunks = splitHtmlIntoBlocks(html, mode);
+                if (chunks.length === 0) {
+                    showToast('Nenhum bloco válido encontrado.');
+                    return;
+                }
+                pushUndoSnapshot();
+                state.sourceText = sanitizeHtml(html);
+                state.leftBlocks = chunks.map(c => ({ id: generateId(), text: c }));
+                saveState();
+                render();
+                showToast(`${chunks.length} bloco(s) separado(s) com sucesso!`);
+            }
+
+            // =========================================================
+            // Manipulação de Blocos
+            // =========================================================
+            function moveBlockBetweenColumns(id, fromCol, toCol, targetIndex = null) {
+                const sourceArr = fromCol === 'left' ? state.leftBlocks : state.rightBlocks;
+                const targetArr = toCol === 'left' ? state.leftBlocks : state.rightBlocks;
+                const idx = sourceArr.findIndex(b => b.id === id);
+                if (idx === -1) return;
+
+                pushUndoSnapshot();
+                const [item] = sourceArr.splice(idx, 1);
+
+                if (fromCol === 'right' && toCol === 'left' && state.focusBlockId === id) {
+                    state.focusBlockId = null;
+                }
+
+                if (targetIndex === null || targetIndex < 0 || targetIndex > targetArr.length) {
+                    targetArr.push(item);
+                } else {
+                    targetArr.splice(targetIndex, 0, item);
+                }
+
+                saveState();
+                render();
+            }
+
+            function reorderRightBlock(id, delta) {
+                const idx = state.rightBlocks.findIndex(b => b.id === id);
+                const newIdx = idx + delta;
+                if (idx === -1 || newIdx < 0 || newIdx >= state.rightBlocks.length) return;
+
+                pushUndoSnapshot();
+                const [item] = state.rightBlocks.splice(idx, 1);
+                state.rightBlocks.splice(newIdx, 0, item);
+                saveState();
+                render();
+            }
+
+            function toggleFocus(id) {
+                pushUndoSnapshot();
+                state.focusBlockId = state.focusBlockId === id ? null : id;
+                saveState();
+                render();
+            }
+
+            function deleteBlock(id, col) {
+                pushUndoSnapshot();
+                if (col === 'left') {
+                    state.leftBlocks = state.leftBlocks.filter(b => b.id !== id);
+                } else {
+                    state.rightBlocks = state.rightBlocks.filter(b => b.id !== id);
+                    if (state.focusBlockId === id) state.focusBlockId = null;
+                }
+                saveState();
+                render();
+                showToast('Bloco removido. Use Ctrl+Z para desfazer.');
+            }
+
+            function updateBlockText(id, col, newHtml) {
+                const arr = col === 'left' ? state.leftBlocks : state.rightBlocks;
+                const block = arr.find(b => b.id === id);
+                const sanitized = sanitizeHtml(newHtml || '').trim();
+                if (!block || !stripHtml(sanitized) || block.text === sanitized) return;
+
+                pushUndoSnapshot();
+                block.text = sanitized;
+                saveState();
+                render();
+            }
+
+            // =========================================================
+            // Backup JSON (Exportar / Importar)
+            // =========================================================
+            function exportJson() {
+                try {
+                    const dataStr = JSON.stringify(state, null, 2);
+                    const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    const slug = (state.title || 'roteiro-discurso')
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/[\u0300-\u036f]/g, '')
+                        .replace(/[^a-z0-9]+/g, '-')
+                        .replace(/^-|-$/g, '');
+                    a.href = url;
+                    a.download = `${slug || 'roteiro-discurso'}.json`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('Backup JSON exportado com sucesso!');
+                } catch (err) {
+                    showToast('Não foi possível exportar o arquivo JSON.');
+                }
+            }
+
+            function importJsonFile(file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const parsed = JSON.parse(e.target.result);
+                        if (!parsed || typeof parsed !== 'object') {
+                            throw new Error('Formato inválido');
+                        }
+                        pushUndoSnapshot();
+                        state = {
+                            title: String(parsed.title || ''),
+                            sourceText: String(parsed.sourceText || ''),
+                            wpm: Number(parsed.wpm) || 130,
+                            targetMinutes: Math.max(1, Math.min(180, Number(parsed.targetMinutes) || 10)),
+                            leftBlocks: Array.isArray(parsed.leftBlocks) ? parsed.leftBlocks : [],
+                            rightBlocks: Array.isArray(parsed.rightBlocks) ? parsed.rightBlocks : [],
+                            focusBlockId: parsed.focusBlockId || null,
+                            updatedAt: new Date().toISOString()
+                        };
+                        syncInputsFromState();
+                        saveState();
+                        render();
+                        showToast('Roteiro importado com sucesso!');
+                    } catch (err) {
+                        showToast('Erro ao importar: arquivo JSON inválido.');
+                    }
+                };
+                reader.onerror = () => showToast('Falha ao ler o arquivo selecionado.');
+                reader.readAsText(file, 'utf-8');
+            }
+
+            // =========================================================
+            // Modo Teleprompter & Cronômetro Regressivo
+            // =========================================================
+            function formatCountdown(totalSec) {
+                const isNeg = totalSec < 0;
+                const abs = Math.abs(Math.floor(totalSec));
+                const mins = Math.floor(abs / 60);
+                const secs = abs % 60;
+                return `${isNeg ? '-' : ''}${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            function updateTpCountdownUI() {
+                tpCountdownEl.textContent = `⏳ ${formatCountdown(tpRemainingSeconds)}`;
+                tpCountdownEl.classList.remove('is-warning', 'is-danger');
+                if (tpRemainingSeconds <= 30) {
+                    tpCountdownEl.classList.add('is-danger');
+                } else if (tpRemainingSeconds <= 120) {
+                    tpCountdownEl.classList.add('is-warning');
+                }
+                tpTimerToggleEl.textContent = tpTimerRunning ? '⏸ Pausar' : '▶ Iniciar';
+            }
+
+            function pauseTpTimer() {
+                if (tpTimerInterval) {
+                    clearInterval(tpTimerInterval);
+                    tpTimerInterval = null;
+                }
+                tpTimerRunning = false;
+                updateTpCountdownUI();
+            }
+
+            function startTpTimer() {
+                if (tpTimerRunning) return;
+                tpTimerRunning = true;
+                updateTpCountdownUI();
+                tpTimerInterval = setInterval(() => {
+                    tpRemainingSeconds -= 1;
+                    if (tpRemainingSeconds === 0) {
+                        showToast('⏰ Tempo esgotado!');
+                    }
+                    updateTpCountdownUI();
+                }, 1000);
+            }
+
+            function toggleTpTimer() {
+                if (tpTimerRunning) {
+                    pauseTpTimer();
+                } else {
+                    startTpTimer();
+                }
+            }
+
+            function resetTpTimer() {
+                pauseTpTimer();
+                tpRemainingSeconds = Math.max(1, Number(state.targetMinutes) || 10) * 60;
+                updateTpCountdownUI();
+            }
+
+            function renderTeleprompter() {
+                const total = state.rightBlocks.length;
+                if (total === 0) {
+                    closeTeleprompter();
+                    return;
+                }
+                tpIndex = Math.max(0, Math.min(total - 1, tpIndex));
+                const block = state.rightBlocks[tpIndex];
+                const isFocus = block.id === state.focusBlockId;
+                const w = countWords(block.text);
+
+                tpTitleEl.textContent = state.title.trim() || 'Roteiro de Discurso';
+                tpProgressEl.textContent = `Bloco ${tpIndex + 1} de ${total}`;
+                tpBlockTimeEl.textContent = `⏱ ${formatTimeFromWords(w, state.wpm)}`;
+
+                tpCardEl.classList.toggle('tp-is-focus', isFocus);
+                tpFocusBadgeEl.classList.toggle('hidden', !isFocus);
+                tpTextEl.innerHTML = sanitizeHtml(ensureRichHtml(block.text));
+                tpTextEl.style.setProperty('--tp-font-scale', tpFontScale.toFixed(2));
+                tpTextEl.style.fontSize = window.innerWidth <= 640
+                    ? `clamp(16px, ${(tpFontScale * 5.2).toFixed(2)}vw, 44px)`
+                    : `${Math.round(tpFontSize * tpFontScale)}px`;
+
+                tpPrevEl.disabled = tpIndex === 0;
+                tpNextEl.disabled = tpIndex === total - 1;
+                updateTpCountdownUI();
+            }
+
+            function openTeleprompter() {
+                if (state.rightBlocks.length === 0) {
+                    showToast('Mova pelo menos um bloco para o Roteiro Organizado.');
+                    return;
+                }
+                tpIndex = 0;
+                resetTpTimer();
+                tpOverlayEl.classList.remove('hidden');
+                renderTeleprompter();
+            }
+
+            function closeTeleprompter() {
+                pauseTpTimer();
+                tpOverlayEl.classList.add('hidden');
+            }
+
+            // =========================================================
+            // Renderização dos Cards e Colunas
+            // =========================================================
+            function createBlockCard(block, col, index, total) {
+                const card = document.createElement('article');
+                const isFocus = col === 'right' && state.focusBlockId === block.id;
+                card.className = 'block-card' + (isFocus ? ' is-focus' : '');
+                card.draggable = true;
+                card.dataset.id = block.id;
+                card.dataset.col = col;
+
+                // Eventos de Drag & Drop
+                card.addEventListener('dragstart', (e) => {
+                    dragPayload = { id: block.id, col };
+                    card.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', JSON.stringify(dragPayload));
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    dragPayload = null;
+                    leftDropzoneEl.classList.remove('drag-over');
+                    rightDropzoneEl.classList.remove('drag-over');
+                });
+
+                card.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                });
+
+                card.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (!dragPayload || dragPayload.id === block.id) return;
+                    if (dragPayload.col === col) {
+                        const arr = col === 'left' ? state.leftBlocks : state.rightBlocks;
+                        const fromIdx = arr.findIndex(b => b.id === dragPayload.id);
+                        if (fromIdx === -1) return;
+                        pushUndoSnapshot();
+                        const [moved] = arr.splice(fromIdx, 1);
+                        const toIdx = arr.findIndex(b => b.id === block.id);
+                        arr.splice(toIdx, 0, moved);
+                        saveState();
+                        render();
+                    } else {
+                        moveBlockBetweenColumns(dragPayload.id, dragPayload.col, col, index);
+                    }
+                });
+
+                // Cabeçalho do Card
+                const head = document.createElement('div');
+                head.className = 'card-head';
+
+                const badges = document.createElement('div');
+                badges.className = 'card-badges';
+
+                if (col === 'right') {
+                    const prio = document.createElement('span');
+                    prio.className = 'priority-badge';
+                    prio.textContent = `${index + 1}º`;
+                    badges.appendChild(prio);
+                }
+
+                if (isFocus) {
+                    const fBadge = document.createElement('span');
+                    fBadge.className = 'focus-badge';
+                    fBadge.textContent = '★ Foco Principal';
+                    badges.appendChild(fBadge);
+                }
+
+                const words = countWords(block.text);
+                const meta = document.createElement('span');
+                meta.className = 'card-meta';
+                meta.textContent = `${words} pal. • ~${formatTimeFromWords(words, state.wpm)}`;
+
+                head.appendChild(badges);
+                head.appendChild(meta);
+
+                // Controles do Card
+                const controls = document.createElement('div');
+                controls.className = 'card-controls';
+
+                const leftGroup = document.createElement('div');
+                leftGroup.className = 'ctrl-group';
+
+                const rightGroup = document.createElement('div');
+                rightGroup.className = 'ctrl-group';
+
+                if (col === 'left') {
+                    const moveRightBtn = document.createElement('button');
+                    moveRightBtn.type = 'button';
+                    moveRightBtn.className = 'icon-btn move-right-btn';
+                    moveRightBtn.textContent = 'Levar p/ Roteiro →';
+                    moveRightBtn.addEventListener('click', () => moveBlockBetweenColumns(block.id, 'left', 'right'));
+                    leftGroup.appendChild(moveRightBtn);
+                } else {
+                    const moveLeftBtn = document.createElement('button');
+                    moveLeftBtn.type = 'button';
+                    moveLeftBtn.className = 'icon-btn';
+                    moveLeftBtn.textContent = '← Voltar';
+                    moveLeftBtn.addEventListener('click', () => moveBlockBetweenColumns(block.id, 'right', 'left'));
+                    leftGroup.appendChild(moveLeftBtn);
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'icon-btn';
+                    upBtn.textContent = '↑';
+                    upBtn.title = 'Subir prioridade';
+                    upBtn.disabled = index === 0;
+                    upBtn.addEventListener('click', () => reorderRightBlock(block.id, -1));
+                    leftGroup.appendChild(upBtn);
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.className = 'icon-btn';
+                    downBtn.textContent = '↓';
+                    downBtn.title = 'Descer prioridade';
+                    downBtn.disabled = index === total - 1;
+                    downBtn.addEventListener('click', () => reorderRightBlock(block.id, 1));
+                    leftGroup.appendChild(downBtn);
+
+                    const focusBtn = document.createElement('button');
+                    focusBtn.type = 'button';
+                    focusBtn.className = 'icon-btn' + (isFocus ? ' active-star' : '');
+                    focusBtn.textContent = isFocus ? '★ Foco' : '☆ Foco';
+                    focusBtn.title = 'Definir como Foco Principal';
+                    focusBtn.addEventListener('click', () => toggleFocus(block.id));
+                    rightGroup.appendChild(focusBtn);
+                }
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'icon-btn delete-btn';
+                delBtn.textContent = '✕';
+                delBtn.title = 'Excluir bloco';
+                delBtn.addEventListener('click', () => deleteBlock(block.id, col));
+                rightGroup.appendChild(delBtn);
+
+                controls.appendChild(leftGroup);
+                controls.appendChild(rightGroup);
+
+                // Barra de formatação inline (exibida ao editar o card)
+                const inlineToolbar = document.createElement('div');
+                inlineToolbar.className = 'card-inline-toolbar';
+                inlineToolbar.setAttribute('role', 'toolbar');
+                inlineToolbar.setAttribute('aria-label', 'Formatação rápida do bloco');
+                const inlineButtons = [
+                    { cmd: 'bold', label: '<strong>B</strong>', title: 'Negrito' },
+                    { cmd: 'italic', label: '<em>I</em>', title: 'Itálico' },
+                    { cmd: 'underline', label: '<u>U</u>', title: 'Sublinhado' },
+                    { cmd: 'insertUnorderedList', label: '• Lista', title: 'Lista com marcadores' },
+                    { cmd: 'insertOrderedList', label: '1. Lista', title: 'Lista numerada' },
+                    { cmd: 'formatBlock', value: 'BLOCKQUOTE', label: '“ Citação', title: 'Citação' },
+                    { cmd: 'removeFormat', label: 'Limpar', title: 'Limpar formatação' }
+                ];
+
+                const content = document.createElement('div');
+                content.className = 'card-text';
+                content.contentEditable = 'true';
+                content.spellcheck = true;
+                content.innerHTML = sanitizeHtml(ensureRichHtml(block.text));
+                content.title = 'Clique para editar o texto inline mantendo a formatação';
+
+                inlineButtons.forEach(cfg => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'rt-btn';
+                    b.innerHTML = cfg.label;
+                    b.title = cfg.title;
+                    b.addEventListener('mousedown', (e) => e.preventDefault());
+                    b.addEventListener('click', () => {
+                        content.focus();
+                        document.execCommand(cfg.cmd, false, cfg.value || null);
+                    });
+                    inlineToolbar.appendChild(b);
+                });
+
+                content.addEventListener('focus', () => {
+                    card.draggable = false;
+                    card.classList.add('is-editing');
+                });
+                content.addEventListener('blur', () => {
+                    card.draggable = true;
+                    card.classList.remove('is-editing');
+                    updateBlockText(block.id, col, content.innerHTML);
+                });
+
+                card.appendChild(head);
+                card.appendChild(inlineToolbar);
+                card.appendChild(content);
+                card.appendChild(controls);
+                return card;
+            }
+
+            function renderPrintArea() {
+                const title = state.title.trim() || 'Roteiro de Discurso Organizado';
+                const totalWords = state.rightBlocks.reduce((acc, b) => acc + countWords(b.text), 0);
+                const totalTime = formatTimeFromWords(totalWords, state.wpm);
+                const today = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+                document.getElementById('print-title').textContent = title;
+                document.getElementById('print-meta').textContent =
+                    `Data: ${today} • ${state.rightBlocks.length} bloco(s) • ${totalWords} palavras • Tempo estimado: ${totalTime} (${state.wpm} pal/min)`;
+
+                const focusBox = document.getElementById('print-focus-box');
+                const focusText = document.getElementById('print-focus-text');
+                const focusBlock = state.rightBlocks.find(b => b.id === state.focusBlockId);
+
+                if (focusBlock) {
+                    focusBox.classList.remove('hidden');
+                    focusText.innerHTML = sanitizeHtml(ensureRichHtml(focusBlock.text));
+                } else {
+                    focusBox.classList.add('hidden');
+                    focusText.innerHTML = '';
+                }
+
+                const listEl = document.getElementById('print-ordered-list');
+                listEl.innerHTML = '';
+
+                if (state.rightBlocks.length === 0) {
+                    listEl.innerHTML = '<p style="color:#64748b; font-style:italic;">Nenhum bloco selecionado no roteiro ainda.</p>';
+                    return;
+                }
+
+                state.rightBlocks.forEach((block, idx) => {
+                    const isFocus = block.id === state.focusBlockId;
+                    const w = countWords(block.text);
+                    const t = formatTimeFromWords(w, state.wpm);
+                    const div = document.createElement('div');
+                    div.className = 'print-block';
+                    div.innerHTML = `
+                        <div class="print-block-head">
+                            <strong>${idx + 1}º Prioridade</strong>
+                            <span style="color:#475569;">(${w} palavras • ~${t})</span>
+                            ${isFocus ? '<span class="print-block-focus">★ Foco Principal</span>' : ''}
+                        </div>
+                        <div class="print-block-content">${sanitizeHtml(ensureRichHtml(block.text))}</div>
+                    `;
+                    listEl.appendChild(div);
+                });
+            }
+
+            function render() {
+                leftCountEl.textContent = state.leftBlocks.length;
+                rightCountEl.textContent = state.rightBlocks.length;
+
+                const totalWords = state.rightBlocks.reduce((acc, b) => acc + countWords(b.text), 0);
+                totalWordsEl.textContent = totalWords;
+                totalTimeEl.textContent = formatTimeFromWords(totalWords, state.wpm);
+
+                // Banner de Foco Principal
+                const focusBlock = state.rightBlocks.find(b => b.id === state.focusBlockId);
+                if (focusBlock) {
+                    focusBannerEl.classList.remove('hidden');
+                    focusBannerTextEl.textContent = stripHtml(focusBlock.text);
+                } else {
+                    focusBannerEl.classList.add('hidden');
+                    focusBannerTextEl.textContent = '';
+                }
+
+                // Coluna Esquerda
+                leftDropzoneEl.innerHTML = '';
+                if (state.leftBlocks.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.textContent = 'Nenhum bloco disponível. Cole seu texto acima e clique em "Separar em Blocos".';
+                    leftDropzoneEl.appendChild(empty);
+                } else {
+                    state.leftBlocks.forEach((block, i) => {
+                        leftDropzoneEl.appendChild(createBlockCard(block, 'left', i, state.leftBlocks.length));
+                    });
+                }
+
+                // Coluna Direita
+                rightDropzoneEl.innerHTML = '';
+                if (state.rightBlocks.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'empty-state';
+                    empty.textContent = 'Arraste blocos importantes para cá ou clique em "Levar p/ Roteiro →".';
+                    rightDropzoneEl.appendChild(empty);
+                } else {
+                    state.rightBlocks.forEach((block, i) => {
+                        rightDropzoneEl.appendChild(createBlockCard(block, 'right', i, state.rightBlocks.length));
+                    });
+                }
+
+                renderPrintArea();
+            }
+
+            // Dropzones (Soltar no fim da coluna)
+            [leftDropzoneEl, rightDropzoneEl].forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('drag-over');
+                });
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (!dragPayload) return;
+                    const targetCol = zone.dataset.col;
+                    if (dragPayload.col !== targetCol) {
+                        moveBlockBetweenColumns(dragPayload.id, dragPayload.col, targetCol);
+                    }
+                });
+            });
+
+            // =========================================================
+            // Barra de Ferramentas do Editor de Texto Rico
+            // =========================================================
+            document.querySelectorAll('.rt-btn:not(.manual-rt-btn)').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                });
+                btn.addEventListener('click', () => {
+                    const cmd = btn.dataset.cmd;
+                    const val = btn.dataset.value || null;
+                    sourceTextEl.focus();
+                    document.execCommand(cmd, false, val);
+                    state.sourceText = sanitizeHtml(sourceTextEl.innerHTML);
+                    saveState();
+                });
+            });
+
+            document.querySelectorAll('.manual-rt-btn').forEach(btn => {
+                btn.addEventListener('mousedown', (e) => {
+                    e.preventDefault();
+                });
+                btn.addEventListener('click', () => {
+                    const cmd = btn.dataset.cmd;
+                    const val = btn.dataset.value || null;
+                    manualRichEditorEl.focus();
+                    document.execCommand(cmd, false, val);
+                });
+            });
+
+            // =========================================================
+            // Listeners Globais
+            // =========================================================
+            speechTitleEl.addEventListener('input', () => {
+                state.title = speechTitleEl.value;
+                saveState();
+                renderPrintArea();
+            });
+
+            sourceTextEl.addEventListener('input', () => {
+                state.sourceText = sanitizeHtml(sourceTextEl.innerHTML);
+                saveState();
+            });
+
+            wpmInputEl.addEventListener('input', () => {
+                state.wpm = Math.max(60, Math.min(300, Number(wpmInputEl.value) || 130));
+                saveState();
+                render();
+            });
+
+            targetMinutesInputEl.addEventListener('input', () => {
+                state.targetMinutes = Math.max(1, Math.min(180, Number(targetMinutesInputEl.value) || 10));
+                saveState();
+            });
+
+            manualFormEl.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const rawHtml = manualRichEditorEl.innerHTML;
+                if (!stripHtml(rawHtml)) {
+                    showToast('Escreva algum texto para adicionar o novo bloco.');
+                    manualRichEditorEl.focus();
+                    return;
+                }
+                const sanitized = sanitizeHtml(ensureRichHtml(rawHtml));
+                const dest = manualDestSelectEl.value === 'right' ? 'right' : 'left';
+                pushUndoSnapshot();
+                if (dest === 'right') {
+                    state.rightBlocks.push({ id: generateId(), text: sanitized });
+                } else {
+                    state.leftBlocks.unshift({ id: generateId(), text: sanitized });
+                }
+                manualRichEditorEl.innerHTML = '';
+                saveState();
+                render();
+                showToast(
+                    dest === 'right'
+                        ? 'Bloco formatado adicionado direto no Roteiro Organizado!'
+                        : 'Bloco formatado adicionado em Blocos Disponíveis!'
+                );
+            });
+
+            btnUndo.addEventListener('click', performUndo);
+            btnExport.addEventListener('click', exportJson);
+            btnImport.addEventListener('click', () => importFileInput.click());
